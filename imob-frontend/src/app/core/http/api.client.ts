@@ -1,20 +1,22 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpContextToken } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_CONFIG, apiPath, paramsDe } from '../config/api.config';
 
-/**
- * Cliente da API: monta a URL a partir de `environment.apiUrl` e converte filtros em
- * query string. Os serviços de domínio usam este cliente; os componentes nunca usam HTTP direto.
- */
+/** Polling e contadores: uma falha não redireciona, não mostra aviso nem a barra de progresso. */
+export const SEGUNDO_PLANO = new HttpContextToken(() => false);
+
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
   private readonly config = inject(API_CONFIG);
 
-  get<T>(caminho: string, params: object = {}): Observable<T> {
-    return this.http.get<T>(this.url(caminho), { params: paramsDe(params) });
+  get<T>(caminho: string, params: object = {}, segundoPlano = false): Observable<T> {
+    return this.http.get<T>(this.url(caminho), {
+      params: paramsDe(params),
+      context: new HttpContext().set(SEGUNDO_PLANO, segundoPlano),
+    });
   }
 
   post<T>(caminho: string, corpo: unknown = {}): Observable<T> {

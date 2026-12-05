@@ -21,14 +21,6 @@ interface PedidoAtivo extends OpcoesConfirmacao {
   resolver: (resultado: ResultadoConfirmacao) => void;
 }
 
-/**
- * Confirmação de ações destrutivas ou irreversíveis. O `app-confirm-dialog`, presente
- * uma vez no componente raiz, mostra o pedido ativo.
- *
- * ```ts
- * const { confirmado } = await this.confirmar.abrir({ titulo: 'Excluir', mensagem: '...', perigo: true });
- * ```
- */
 @Injectable({ providedIn: 'root' })
 export class ConfirmDialogService {
   private readonly _pedido = signal<PedidoAtivo | null>(null);

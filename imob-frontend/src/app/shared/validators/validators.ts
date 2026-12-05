@@ -16,20 +16,23 @@ export const cpfValidator: ValidatorFn = (control: AbstractControl): ValidationE
 export const cnpjValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   vazio(control.value) || cnpjValido(String(control.value)) ? null : { cnpj: true };
 
-export const telefoneValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
+export const telefoneValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null =>
   vazio(control.value) || telefoneValido(String(control.value)) ? null : { telefone: true };
 
 export const cepValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   vazio(control.value) || cepValido(String(control.value)) ? null : { cep: true };
 
-export const senhaForteValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
+export const senhaForteValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null =>
   vazio(control.value) || senhaForte(String(control.value)) ? null : { senhaFraca: true };
 
-/**
- * Validador de grupo: confere se os dois campos têm o mesmo valor e marca o erro
- * `senhasDiferentes` no campo de confirmação.
- */
-export function confirmarSenhaValidator(campoSenha = 'senha', campoConfirmacao = 'confirmacao'): ValidatorFn {
+export function confirmarSenhaValidator(
+  campoSenha = 'senha',
+  campoConfirmacao = 'confirmacao',
+): ValidatorFn {
   return (grupo: AbstractControl): ValidationErrors | null => {
     const senha = grupo.get(campoSenha);
     const confirmacao = grupo.get(campoConfirmacao);
@@ -48,7 +51,6 @@ export function confirmarSenhaValidator(campoSenha = 'senha', campoConfirmacao =
   };
 }
 
-/** Mensagens padrão em português para os erros dos validadores. */
 const MENSAGENS_ERRO: Readonly<Record<string, (erro: unknown) => string>> = {
   required: () => 'Campo obrigatório.',
   requiredTrue: () => 'É preciso marcar esta opção.',

@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ArrowLeft, LucideAngularModule, MessageSquare, Send } from 'lucide-angular';
-import { EMPTY, interval, map, switchMap } from 'rxjs';
+import { EMPTY, catchError, interval, map, switchMap } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { mensagemDeErro } from '../../core/http/erros';
@@ -17,18 +28,34 @@ import { Conversa, Mensagem } from '../../shared/models';
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { carga } from '../../shared/utils/carga';
 
-/** Conversas entre cliente e corretor. Atualiza a conversa aberta a cada 10 s. */
 @Component({
   selector: 'app-mensagens-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, LucideAngularModule, ButtonComponent, EmptyStateComponent, PageHeaderComponent, SkeletonComponent, DataHoraPipe],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    LucideAngularModule,
+    ButtonComponent,
+    EmptyStateComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    DataHoraPipe,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header titulo="Mensagens" [subtitulo]="usaChat() ? 'Converse sobre imóveis, visitas e propostas.' : ''" />
+      <app-page-header
+        titulo="Mensagens"
+        [subtitulo]="usaChat() ? 'Converse sobre imóveis, visitas e propostas.' : ''"
+      />
 
       @if (!usaChat()) {
-        <app-empty-state titulo="As conversas são entre cliente e corretor" mensagem="O corretor responsável pelo seu imóvel acompanha os interessados e mantém você informado por notificações, visitas e propostas.">
-          <a appButton variante="contorno" routerLink="/proprietario/notificacoes">Ver notificações</a>
+        <app-empty-state
+          titulo="As conversas são entre cliente e corretor"
+          mensagem="O corretor responsável pelo seu imóvel acompanha os interessados e mantém você informado por notificações, visitas e propostas."
+        >
+          <a appButton variante="contorno" routerLink="/proprietario/notificacoes"
+            >Ver notificações</a
+          >
         </app-empty-state>
       } @else {
         <div class="chat card" [class.com-conversa]="selecionada()">
@@ -36,21 +63,40 @@ import { carga } from '../../shared/utils/carga';
             @if (conversas.carregando()) {
               <app-skeleton variante="texto" [linhas]="6" />
             } @else if (conversas.erro()) {
-              <app-empty-state tipo="erro" titulo="Erro ao carregar" [mensagem]="conversas.erro()" />
+              <app-empty-state
+                tipo="erro"
+                titulo="Erro ao carregar"
+                [mensagem]="conversas.erro()"
+              />
             } @else {
               @for (c of conversas.valor(); track c.id) {
-                <button type="button" class="conversa" [class.ativa]="c.id === conversaId()" (click)="abrir(c.id)" [attr.aria-current]="c.id === conversaId() ? 'true' : null">
+                <button
+                  type="button"
+                  class="conversa"
+                  [class.ativa]="c.id === conversaId()"
+                  (click)="abrir(c.id)"
+                  [attr.aria-current]="c.id === conversaId() ? 'true' : null"
+                >
                   <span class="avatar" aria-hidden="true">{{ inicial(outraParte(c)) }}</span>
                   <span class="conversa__texto">
                     <strong>{{ outraParte(c) }}</strong>
                     <span class="muted">{{ c.imovelTitulo ?? 'Atendimento geral' }}</span>
                   </span>
                   @if (c.naoLidas) {
-                    <span class="badge" [attr.aria-label]="c.naoLidas + ' não lidas'">{{ c.naoLidas }}</span>
+                    <span class="badge" [attr.aria-label]="c.naoLidas + ' não lidas'">{{
+                      c.naoLidas
+                    }}</span>
                   }
                 </button>
               } @empty {
-                <app-empty-state titulo="Nenhuma conversa" [mensagem]="ehCorretor() ? 'Inicie uma conversa pela ficha do cliente.' : 'Abra um imóvel e clique em “Falar com o corretor”.'" />
+                <app-empty-state
+                  titulo="Nenhuma conversa"
+                  [mensagem]="
+                    ehCorretor()
+                      ? 'Inicie uma conversa pela ficha do cliente.'
+                      : 'Abra um imóvel e clique em “Falar com o corretor”.'
+                  "
+                />
               }
             }
           </aside>
@@ -58,13 +104,20 @@ import { carga } from '../../shared/utils/carga';
           <section class="thread" aria-label="Mensagens da conversa">
             @if (selecionada(); as c) {
               <header class="thread__topo">
-                <button type="button" class="voltar" (click)="fechar()" aria-label="Voltar para as conversas">
+                <button
+                  type="button"
+                  class="voltar"
+                  (click)="fechar()"
+                  aria-label="Voltar para as conversas"
+                >
                   <lucide-icon [img]="i.ArrowLeft" [size]="20" aria-hidden="true" />
                 </button>
                 <div>
                   <strong>{{ outraParte(c) }}</strong>
                   @if (c.imovelId) {
-                    <a class="link imovel" [routerLink]="['/imoveis', c.imovelId]">{{ c.imovelTitulo }}</a>
+                    <a class="link imovel" [routerLink]="['/imoveis', c.imovelId]">{{
+                      c.imovelTitulo
+                    }}</a>
                   }
                 </div>
               </header>
@@ -80,7 +133,15 @@ import { carga } from '../../shared/utils/carga';
               </div>
               <form class="envio" [formGroup]="form" (ngSubmit)="enviar()">
                 <label class="sr-only" for="msg-texto">Mensagem</label>
-                <textarea id="msg-texto" class="textarea" rows="2" formControlName="conteudo" maxlength="2000" placeholder="Escreva sua mensagem" (keydown.enter)="enviarComEnter($event)"></textarea>
+                <textarea
+                  id="msg-texto"
+                  class="textarea"
+                  rows="2"
+                  formControlName="conteudo"
+                  maxlength="2000"
+                  placeholder="Escreva sua mensagem"
+                  (keydown.enter)="enviarComEnter($event)"
+                ></textarea>
                 <button appButton type="submit" [carregando]="enviando()" aria-label="Enviar">
                   <lucide-icon [img]="i.Send" [size]="18" aria-hidden="true" />
                 </button>
@@ -97,33 +158,174 @@ import { carga } from '../../shared/utils/carga';
     </div>
   `,
   styles: `
-    .chat { display: grid; padding: 0; overflow: hidden; height: calc(100dvh - 220px); min-height: 460px; }
-    @media (min-width: 768px) { .chat { grid-template-columns: 300px 1fr; } }
-    .conversas { overflow-y: auto; border-right: 1px solid var(--color-border); }
-    .thread { display: none; flex-direction: column; min-height: 0; }
-    @media (min-width: 768px) { .thread { display: flex; } }
-    @media (max-width: 767px) { .com-conversa .conversas { display: none; } .com-conversa .thread { display: flex; } }
-    .conversa { display: flex; gap: var(--space-3); align-items: center; width: 100%; padding: var(--space-3) var(--space-4); border: none; border-bottom: 1px solid var(--color-border); background: none; font: inherit; text-align: left; cursor: pointer; }
-    .conversa:hover { background: var(--color-surface); }
-    .conversa.ativa { background: var(--color-light); }
-    .avatar { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--color-navy); color: var(--color-on-dark); font-weight: 700; }
-    .conversa__texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .conversa__texto .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-sm); }
-    .badge { min-width: 22px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-dark); font-size: var(--font-size-xs); font-weight: 700; text-align: center; }
-    .thread__topo { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
-    .thread__topo div { display: flex; flex-direction: column; }
-    .imovel { font-size: var(--font-size-sm); }
-    .voltar { display: inline-flex; padding: var(--space-1); border: none; background: none; cursor: pointer; }
-    @media (min-width: 768px) { .voltar { display: none; } }
-    .mensagens { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); overflow-y: auto; background: var(--color-surface); }
-    .msg { align-self: flex-start; max-width: 75%; padding: var(--space-2) var(--space-3); border-radius: 12px 12px 12px 4px; background: var(--color-bg); box-shadow: 0 1px 2px rgba(11, 31, 68, 0.08); }
-    .msg.minha { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: var(--color-primary); color: var(--color-on-dark); }
-    .msg p { margin: 0; white-space: pre-wrap; word-break: break-word; }
-    .hora { display: block; margin-top: 2px; font-size: 0.7rem; opacity: 0.7; }
-    .vazio { margin: auto; }
-    .envio { display: flex; gap: var(--space-2); align-items: flex-end; padding: var(--space-3); border-top: 1px solid var(--color-border); }
-    .envio .textarea { resize: none; min-height: 44px; }
-    .sem-conversa { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; color: var(--color-muted); }
+    .chat {
+      display: grid;
+      padding: 0;
+      overflow: hidden;
+      height: calc(100dvh - 220px);
+      min-height: 460px;
+    }
+    @media (min-width: 768px) {
+      .chat {
+        grid-template-columns: 300px 1fr;
+      }
+    }
+    .conversas {
+      overflow-y: auto;
+      border-right: 1px solid var(--color-border);
+    }
+    .thread {
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+    @media (min-width: 768px) {
+      .thread {
+        display: flex;
+      }
+    }
+    @media (max-width: 767px) {
+      .com-conversa .conversas {
+        display: none;
+      }
+      .com-conversa .thread {
+        display: flex;
+      }
+    }
+    .conversa {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+      background: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .conversa:hover {
+      background: var(--color-surface);
+    }
+    .conversa.ativa {
+      background: var(--color-light);
+    }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--color-navy);
+      color: var(--color-on-dark);
+      font-weight: 700;
+    }
+    .conversa__texto {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .conversa__texto .muted {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--font-size-sm);
+    }
+    .badge {
+      min-width: 22px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--color-primary);
+      color: var(--color-on-dark);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      text-align: center;
+    }
+    .thread__topo {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .thread__topo div {
+      display: flex;
+      flex-direction: column;
+    }
+    .imovel {
+      font-size: var(--font-size-sm);
+    }
+    .voltar {
+      display: inline-flex;
+      padding: var(--space-1);
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    @media (min-width: 768px) {
+      .voltar {
+        display: none;
+      }
+    }
+    .mensagens {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      overflow-y: auto;
+      background: var(--color-surface);
+    }
+    .msg {
+      align-self: flex-start;
+      max-width: 75%;
+      padding: var(--space-2) var(--space-3);
+      border-radius: 12px 12px 12px 4px;
+      background: var(--color-bg);
+      box-shadow: 0 1px 2px rgba(11, 31, 68, 0.08);
+    }
+    .msg.minha {
+      align-self: flex-end;
+      border-radius: 12px 12px 4px 12px;
+      background: var(--color-primary);
+      color: var(--color-on-dark);
+    }
+    .msg p {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hora {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+    .vazio {
+      margin: auto;
+    }
+    .envio {
+      display: flex;
+      gap: var(--space-2);
+      align-items: flex-end;
+      padding: var(--space-3);
+      border-top: 1px solid var(--color-border);
+    }
+    .envio .textarea {
+      resize: none;
+      min-height: 44px;
+    }
+    .sem-conversa {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-muted);
+    }
   `,
 })
 export class MensagensPage {
@@ -138,15 +340,24 @@ export class MensagensPage {
 
   protected readonly i = { ArrowLeft, MessageSquare, Send };
   protected readonly ehCorretor = computed(() => this.auth.tem('CORRETOR'));
-  protected readonly usaChat = computed(() => this.auth.tem('CLIENTE') || this.auth.tem('CORRETOR'));
+  protected readonly usaChat = computed(
+    () => this.auth.tem('CLIENTE') || this.auth.tem('CORRETOR'),
+  );
   protected readonly meuId = computed(() => this.auth.usuario()?.id);
 
-  protected readonly conversas = carga((ativo: boolean) => (ativo ? this.servico.conversas().pipe(map((p) => p.content)) : EMPTY), () => this.usaChat());
+  protected readonly conversas = carga(
+    (ativo: boolean) => (ativo ? this.servico.conversas().pipe(map((p) => p.content)) : EMPTY),
+    () => this.usaChat(),
+  );
   protected readonly conversaId = signal<number | null>(null);
-  protected readonly selecionada = computed(() => this.conversas.valor()?.find((c) => c.id === this.conversaId()) ?? null);
+  protected readonly selecionada = computed(
+    () => this.conversas.valor()?.find((c) => c.id === this.conversaId()) ?? null,
+  );
   protected readonly mensagens = signal<Mensagem[]>([]);
   protected readonly enviando = signal(false);
-  protected readonly form = inject(FormBuilder).nonNullable.group({ conteudo: ['', [Validators.required, Validators.maxLength(2000)]] });
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    conteudo: ['', [Validators.required, Validators.maxLength(2000)]],
+  });
 
   constructor() {
     effect(() => {
@@ -157,13 +368,15 @@ export class MensagensPage {
       const id = this.conversaId();
       untracked(() => this.carregarMensagens(id));
     });
-    // Busca mensagens novas da conversa aberta.
     interval(10_000)
       .pipe(
         switchMap(() => {
           const id = this.conversaId();
           const ultima = this.mensagens().at(-1)?.id;
-          return id ? this.servico.mensagens(id, ultima) : EMPTY;
+          // Uma falha pontual não pode encerrar o polling.
+          return id
+            ? this.servico.mensagens(id, ultima, true).pipe(catchError(() => EMPTY))
+            : EMPTY;
         }),
         takeUntilDestroyed(),
       )
@@ -206,7 +419,12 @@ export class MensagensPage {
         }
         this.mensagens.set(m);
         this.rolarParaFim();
-        this.servico.marcarLidas(id).subscribe({ next: () => this.conversas.definir((this.conversas.valor() ?? []).map((c) => (c.id === id ? { ...c, naoLidas: 0 } : c))) });
+        this.servico.marcarLidas(id).subscribe({
+          next: () =>
+            this.conversas.definir(
+              (this.conversas.valor() ?? []).map((c) => (c.id === id ? { ...c, naoLidas: 0 } : c)),
+            ),
+        });
       },
       error: (e: unknown) => this.toast.erro(mensagemDeErro(e)),
     });

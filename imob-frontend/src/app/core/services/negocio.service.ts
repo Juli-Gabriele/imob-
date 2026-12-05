@@ -35,13 +35,17 @@ export interface FiltroVisitas {
   size?: number;
 }
 
-/** Visitas (seção 11.8). O backend devolve só o que o perfil logado pode ver. */
+/** O backend devolve só as visitas que o perfil logado pode ver. */
 @Injectable({ providedIn: 'root' })
 export class VisitaService {
   private readonly api = inject(ApiClient);
 
   listar(filtro: FiltroVisitas = {}): Observable<Page<Visita>> {
-    return this.api.get<Page<Visita>>('/visits', { size: 20, sort: 'inicioSolicitado,asc', ...filtro });
+    return this.api.get<Page<Visita>>('/visits', {
+      size: 20,
+      sort: 'inicioSolicitado,asc',
+      ...filtro,
+    });
   }
 
   solicitar(req: SolicitarVisitaRequest): Observable<Visita> {
@@ -69,12 +73,13 @@ export class VisitaService {
   }
 }
 
-/** Propostas e contrapropostas (seção 11.9). */
 @Injectable({ providedIn: 'root' })
 export class PropostaService {
   private readonly api = inject(ApiClient);
 
-  listar(filtro: { propertyId?: number; status?: StatusProposta; page?: number; size?: number } = {}): Observable<Page<Proposta>> {
+  listar(
+    filtro: { propertyId?: number; status?: StatusProposta; page?: number; size?: number } = {},
+  ): Observable<Page<Proposta>> {
     return this.api.get<Page<Proposta>>('/proposals', { size: 20, ...filtro });
   }
 
@@ -98,7 +103,10 @@ export class PropostaService {
     return this.api.patch<Proposta>(`/proposals/${id}/reject`, { justificativa });
   }
 
-  contrapropor(id: number, req: { valor: number; condicoes?: string; validadeDias?: number }): Observable<Proposta> {
+  contrapropor(
+    id: number,
+    req: { valor: number; condicoes?: string; validadeDias?: number },
+  ): Observable<Proposta> {
     return this.api.post<Proposta>(`/proposals/${id}/counter`, req);
   }
 
@@ -107,12 +115,13 @@ export class PropostaService {
   }
 }
 
-/** Negociações (seção 11.10). */
 @Injectable({ providedIn: 'root' })
 export class NegociacaoService {
   private readonly api = inject(ApiClient);
 
-  listar(filtro: { status?: StatusNegociacao; page?: number; size?: number } = {}): Observable<Page<Negociacao>> {
+  listar(
+    filtro: { status?: StatusNegociacao; page?: number; size?: number } = {},
+  ): Observable<Page<Negociacao>> {
     return this.api.get<Page<Negociacao>>('/negotiations', { size: 20, ...filtro });
   }
 
@@ -125,7 +134,12 @@ export class NegociacaoService {
     return this.api.get<ContatoWhatsapp[]>(`/negotiations/${id}/contacts`);
   }
 
-  criar(req: { atendimentoId: number; propertyId: number; tipo: TipoProposta; observacao?: string }): Observable<Negociacao> {
+  criar(req: {
+    atendimentoId: number;
+    propertyId: number;
+    tipo: TipoProposta;
+    observacao?: string;
+  }): Observable<Negociacao> {
     return this.api.post<Negociacao>('/negotiations', req);
   }
 
@@ -146,12 +160,13 @@ export class NegociacaoService {
   }
 }
 
-/** Análise de documentos, emissão e assinatura do contrato. */
 @Injectable({ providedIn: 'root' })
 export class ContratoService {
   private readonly api = inject(ApiClient);
 
-  listar(filtro: { status?: StatusNegociacao; page?: number; size?: number } = {}): Observable<Page<Dossie>> {
+  listar(
+    filtro: { status?: StatusNegociacao; page?: number; size?: number } = {},
+  ): Observable<Page<Dossie>> {
     return this.api.get<Page<Dossie>>('/contracts', { size: 50, ...filtro });
   }
 
@@ -159,8 +174,16 @@ export class ContratoService {
     return this.api.get<Dossie>(`/negotiations/${negociacaoId}/contract`);
   }
 
-  analisar(negociacaoId: number, tipo: TipoAnalise, status: StatusAnalise, observacao?: string): Observable<Dossie> {
-    return this.api.put<Dossie>(`/negotiations/${negociacaoId}/analyses/${tipo}`, { status, observacao });
+  analisar(
+    negociacaoId: number,
+    tipo: TipoAnalise,
+    status: StatusAnalise,
+    observacao?: string,
+  ): Observable<Dossie> {
+    return this.api.put<Dossie>(`/negotiations/${negociacaoId}/analyses/${tipo}`, {
+      status,
+      observacao,
+    });
   }
 
   emitir(negociacaoId: number, req: EmitirContratoRequest): Observable<Dossie> {

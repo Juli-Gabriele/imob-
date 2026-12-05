@@ -11,7 +11,6 @@ import { WhatsappService } from '../../core/services/whatsapp.service';
 import { Negociacao, Papel } from '../../shared/models';
 import { NegociacoesPage } from './negociacoes.page';
 
-/** Botões de WhatsApp na aba Negociações: cada perfil vê só o destinatário da sua relação. */
 describe('NegociacoesPage (WhatsApp)', () => {
   const negociacao: Negociacao = {
     id: 7,
@@ -34,8 +33,13 @@ describe('NegociacoesPage (WhatsApp)', () => {
   async function renderizar(id: number, papel: Papel): Promise<HTMLElement> {
     whatsapp = jasmine.createSpyObj<WhatsappService>('WhatsappService', ['conversar']);
     whatsapp.conversar.and.resolveTo();
-    negociacoes = jasmine.createSpyObj<NegociacaoService>('NegociacaoService', ['listar', 'contatos']);
-    negociacoes.listar.and.returnValue(of({ content: [negociacao], page: 0, size: 50, totalElements: 1, totalPages: 1 }));
+    negociacoes = jasmine.createSpyObj<NegociacaoService>('NegociacaoService', [
+      'listar',
+      'contatos',
+    ]);
+    negociacoes.listar.and.returnValue(
+      of({ content: [negociacao], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
     negociacoes.contatos.and.returnValue(of([]));
     const usuario = signal({ id, papeis: [papel] });
     TestBed.configureTestingModule({
@@ -46,7 +50,10 @@ describe('NegociacoesPage (WhatsApp)', () => {
         provideHttpClientTesting(),
         { provide: WhatsappService, useValue: whatsapp },
         { provide: NegociacaoService, useValue: negociacoes },
-        { provide: AuthService, useValue: { usuario, tem: (p: Papel) => p === papel, papelPrincipal: () => papel } },
+        {
+          provide: AuthService,
+          useValue: { usuario, tem: (p: Papel) => p === papel, papelPrincipal: () => papel },
+        },
       ],
     });
     const fixture = TestBed.createComponent(NegociacoesPage);
@@ -56,7 +63,9 @@ describe('NegociacoesPage (WhatsApp)', () => {
   }
 
   const botoes = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-label$="pelo WhatsApp"]')).map((b) => b.textContent!.trim());
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-label$="pelo WhatsApp"]')).map(
+      (b) => b.textContent!.trim(),
+    );
 
   it('cliente conversa com o corretor', async () => {
     const el = await renderizar(10, 'CLIENTE');

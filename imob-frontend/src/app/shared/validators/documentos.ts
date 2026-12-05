@@ -48,7 +48,7 @@ export function cepValido(valor: string | null | undefined): boolean {
   return somenteDigitos(valor).length === 8;
 }
 
-/** Mínimo de 8 caracteres, com letra e número (seção 2.1). */
+/** Mínimo de 8 caracteres, com letra e número. */
 export function senhaForte(valor: string | null | undefined): boolean {
   const senha = valor ?? '';
   return senha.length >= 8 && senha.length <= 72 && /[A-Za-zÀ-ÿ]/.test(senha) && /\d/.test(senha);

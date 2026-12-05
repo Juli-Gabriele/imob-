@@ -1,4 +1,3 @@
-/** Tipo de imóvel ou característica (`ItemResponse`). */
 export interface ItemCatalogo {
   id: number;
   nome: string;

@@ -8,7 +8,11 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
 import { VisitaService } from '../../core/services/negocio.service';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
-import { CelulaDirective, ColunaTabela, DataTableComponent } from '../../shared/components/data-table/data-table.component';
+import {
+  CelulaDirective,
+  ColunaTabela,
+  DataTableComponent,
+} from '../../shared/components/data-table/data-table.component';
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -22,7 +26,6 @@ import { executarAcao } from '../../shared/utils/acao';
 type Aba = 'pendentes' | 'confirmadas' | 'historico' | 'todas';
 const ATIVAS: StatusVisita[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLICITADO'];
 
-/** Visitas de cada perfil (cliente: minhas visitas; corretor: agenda; proprietário e admin: acompanhamento). */
 @Component({
   selector: 'app-visitas-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,7 +48,9 @@ const ATIVAS: StatusVisita[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLIC
 
       <div class="abas" role="group" aria-label="Filtrar visitas">
         @for (a of abas; track a.valor) {
-          <button type="button" [attr.aria-pressed]="aba() === a.valor" (click)="aba.set(a.valor)">{{ a.label }}</button>
+          <button type="button" [attr.aria-pressed]="aba() === a.valor" (click)="aba.set(a.valor)">
+            {{ a.label }}
+          </button>
         }
       </div>
 
@@ -56,7 +61,11 @@ const ATIVAS: StatusVisita[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLIC
         [carregando]="lista.carregando()"
         [erro]="lista.erro()"
         tituloVazio="Nenhuma visita aqui"
-        [mensagemVazio]="ehCliente() ? 'Abra um imóvel e clique em “Agendar visita”.' : 'Novas solicitações aparecem nesta lista.'"
+        [mensagemVazio]="
+          ehCliente()
+            ? 'Abra um imóvel e clique em “Agendar visita”.'
+            : 'Novas solicitações aparecem nesta lista.'
+        "
         [rastrear]="rastrear"
       >
         <ng-template appCelula="imovel" let-v>
@@ -64,9 +73,11 @@ const ATIVAS: StatusVisita[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLIC
           <span class="sub">{{ v.finalidade === 'VENDA' ? 'Compra' : 'Aluguel' }}</span>
         </ng-template>
         <ng-template appCelula="quando" let-v>
-          <strong>{{ (v.inicioConfirmado ?? v.inicioSolicitado) | dataHora: 'dataHora' }}</strong>
+          <strong>{{ v.inicioConfirmado ?? v.inicioSolicitado | dataHora: 'dataHora' }}</strong>
           @if (v.status === 'REAGENDAMENTO_SOLICITADO') {
-            <span class="sub">Novo horário proposto{{ v.reagendamentoPor === meuId() ? ' por você' : '' }}</span>
+            <span class="sub"
+              >Novo horário proposto{{ v.reagendamentoPor === meuId() ? ' por você' : '' }}</span
+            >
           }
         </ng-template>
         <ng-template appCelula="status" let-v>
@@ -84,56 +95,133 @@ const ATIVAS: StatusVisita[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLIC
               <button appButton type="button" tamanho="sm" (click)="confirmar(v)">Confirmar</button>
             }
             @if (podeReagendar(v)) {
-              <button appButton type="button" tamanho="sm" variante="contorno" (click)="abrirReagendar(v)">Reagendar</button>
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                variante="contorno"
+                (click)="abrirReagendar(v)"
+              >
+                Reagendar
+              </button>
             }
             @if (podeRegistrar(v)) {
-              <button appButton type="button" tamanho="sm" variante="secundario" (click)="abrirResultado(v)">Registrar resultado</button>
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                variante="secundario"
+                (click)="abrirResultado(v)"
+              >
+                Registrar resultado
+              </button>
             }
             @if (podeCancelar(v)) {
-              <button appButton type="button" tamanho="sm" variante="fantasma" (click)="cancelar(v)">Cancelar</button>
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                variante="fantasma"
+                (click)="cancelar(v)"
+              >
+                Cancelar
+              </button>
             }
           </div>
         </ng-template>
       </app-data-table>
 
       @if (lista.valor(); as p) {
-        <app-pagination [page]="p.page" [totalPages]="p.totalPages" [totalElements]="p.totalElements" [size]="p.size" (pageChange)="pagina.set($event)" />
+        <app-pagination
+          [page]="p.page"
+          [totalPages]="p.totalPages"
+          [totalElements]="p.totalElements"
+          [size]="p.size"
+          (pageChange)="pagina.set($event)"
+        />
       }
     </div>
 
     <app-modal titulo="Propor novo horário" tamanho="sm" [(aberto)]="reagendarAberto">
       <form id="form-reagendar" class="stack" [formGroup]="formReagendar" (ngSubmit)="reagendar()">
-        <app-form-field label="Nova data e hora" fieldId="re-inicio" [control]="formReagendar.controls.inicio" [obrigatorio]="true" hint="Segunda a sábado, 8h às 18h, com 2 h de antecedência.">
-          <input id="re-inicio" class="input" type="datetime-local" formControlName="inicio" step="1800" />
+        <app-form-field
+          label="Nova data e hora"
+          fieldId="re-inicio"
+          [control]="formReagendar.controls.inicio"
+          [obrigatorio]="true"
+          hint="Segunda a sábado, 8h às 18h, com 2 h de antecedência."
+        >
+          <input
+            id="re-inicio"
+            class="input"
+            type="datetime-local"
+            formControlName="inicio"
+            step="1800"
+          />
         </app-form-field>
       </form>
       <ng-container modal-rodape>
-        <button appButton type="button" variante="fantasma" (click)="reagendarAberto.set(false)">Voltar</button>
-        <button appButton type="submit" form="form-reagendar" [carregando]="salvando()">Enviar novo horário</button>
+        <button appButton type="button" variante="fantasma" (click)="reagendarAberto.set(false)">
+          Voltar
+        </button>
+        <button appButton type="submit" form="form-reagendar" [carregando]="salvando()">
+          Enviar novo horário
+        </button>
       </ng-container>
     </app-modal>
 
     <app-modal titulo="Resultado da visita" tamanho="sm" [(aberto)]="resultadoAberto">
-      <form id="form-resultado" class="stack" [formGroup]="formResultado" (ngSubmit)="registrarResultado()">
+      <form
+        id="form-resultado"
+        class="stack"
+        [formGroup]="formResultado"
+        (ngSubmit)="registrarResultado()"
+      >
         <fieldset class="opcoes">
           <legend>A visita aconteceu?</legend>
-          <label class="checkbox"><input type="radio" formControlName="realizada" [value]="true" /> Sim, foi realizada</label>
-          <label class="checkbox"><input type="radio" formControlName="realizada" [value]="false" /> Não, o cliente não compareceu</label>
+          <label class="checkbox"
+            ><input type="radio" formControlName="realizada" [value]="true" /> Sim, foi
+            realizada</label
+          >
+          <label class="checkbox"
+            ><input type="radio" formControlName="realizada" [value]="false" /> Não, o cliente não
+            compareceu</label
+          >
         </fieldset>
-        <app-form-field label="Resumo" fieldId="res-texto" [control]="formResultado.controls.resultado" [obrigatorio]="true">
-          <textarea id="res-texto" class="textarea" rows="3" formControlName="resultado" maxlength="1000" placeholder="Ex.: cliente gostou, vai enviar proposta"></textarea>
+        <app-form-field
+          label="Resumo"
+          fieldId="res-texto"
+          [control]="formResultado.controls.resultado"
+          [obrigatorio]="true"
+        >
+          <textarea
+            id="res-texto"
+            class="textarea"
+            rows="3"
+            formControlName="resultado"
+            maxlength="1000"
+            placeholder="Ex.: cliente gostou, vai enviar proposta"
+          ></textarea>
         </app-form-field>
       </form>
       <ng-container modal-rodape>
-        <button appButton type="button" variante="fantasma" (click)="resultadoAberto.set(false)">Voltar</button>
-        <button appButton type="submit" form="form-resultado" [carregando]="salvando()">Salvar resultado</button>
+        <button appButton type="button" variante="fantasma" (click)="resultadoAberto.set(false)">
+          Voltar
+        </button>
+        <button appButton type="submit" form="form-resultado" [carregando]="salvando()">
+          Salvar resultado
+        </button>
       </ng-container>
     </app-modal>
   `,
   styles: `
-    .sub { display: block; font-size: var(--font-size-xs); color: var(--color-muted); }
-    .opcoes { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: none; }
-    .opcoes legend { margin-bottom: var(--space-2); font-size: var(--font-size-sm); font-weight: 600; }
+    .opcoes {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
   `,
 })
 export class VisitasPage {
@@ -146,7 +234,13 @@ export class VisitasPage {
   protected readonly meuId = computed(() => this.auth.usuario()?.id);
   protected readonly papel = this.auth.papelPrincipal;
   protected readonly ehCliente = computed(() => this.papel() === 'CLIENTE');
-  protected readonly titulo = computed(() => (this.papel() === 'CORRETOR' ? 'Agenda de visitas' : this.ehCliente() ? 'Minhas visitas' : 'Visitas'));
+  protected readonly titulo = computed(() =>
+    this.papel() === 'CORRETOR'
+      ? 'Agenda de visitas'
+      : this.ehCliente()
+        ? 'Minhas visitas'
+        : 'Visitas',
+  );
   protected readonly subtitulo = computed(() =>
     this.papel() === 'CORRETOR'
       ? 'Confirme solicitações, proponha novos horários e registre o resultado.'
@@ -165,12 +259,17 @@ export class VisitasPage {
   ];
   protected readonly aba = signal<Aba>('todas');
   protected readonly pagina = signal(0);
-  protected readonly lista = carga((p) => this.visitas.listar({ page: p.page, size: 50 }), () => ({ page: this.pagina() }));
+  protected readonly lista = carga(
+    (p) => this.visitas.listar({ page: p.page, size: 50 }),
+    () => ({ page: this.pagina() }),
+  );
   protected readonly linhas = computed(() => {
     const todas = this.lista.valor()?.content ?? [];
     switch (this.aba()) {
       case 'pendentes':
-        return todas.filter((v) => v.status === 'SOLICITADA' || v.status === 'REAGENDAMENTO_SOLICITADO');
+        return todas.filter(
+          (v) => v.status === 'SOLICITADA' || v.status === 'REAGENDAMENTO_SOLICITADO',
+        );
       case 'confirmadas':
         return todas.filter((v) => v.status === 'CONFIRMADA');
       case 'historico':
@@ -182,7 +281,14 @@ export class VisitasPage {
   protected readonly colunas = computed<ColunaTabela<Visita>[]>(() => [
     { chave: 'imovel', titulo: 'Imóvel' },
     ...(this.ehCliente()
-      ? [{ chave: 'corretor', titulo: 'Corretor', valor: (v: Visita) => v.corretorNome ?? 'A definir', ocultarNoCelular: true }]
+      ? [
+          {
+            chave: 'corretor',
+            titulo: 'Corretor',
+            valor: (v: Visita) => v.corretorNome ?? 'A definir',
+            ocultarNoCelular: true,
+          },
+        ]
       : [{ chave: 'cliente', titulo: 'Cliente', valor: (v: Visita) => v.clienteNome }]),
     { chave: 'quando', titulo: 'Data e hora' },
     { chave: 'status', titulo: 'Situação' },
@@ -195,11 +301,17 @@ export class VisitasPage {
   protected readonly resultadoAberto = signal(false);
   private emEdicao: Visita | null = null;
   protected readonly formReagendar = this.fb.group({ inicio: ['', Validators.required] });
-  protected readonly formResultado = this.fb.group({ realizada: [true], resultado: ['', [Validators.required, Validators.maxLength(1000)]] });
+  protected readonly formResultado = this.fb.group({
+    realizada: [true],
+    resultado: ['', [Validators.required, Validators.maxLength(1000)]],
+  });
 
   /** Admin, o corretor da visita ou qualquer corretor quando ela ainda não tem responsável. */
   private responsavel(v: Visita): boolean {
-    return this.auth.tem('ADMIN') || (this.auth.tem('CORRETOR') && (!v.corretorId || v.corretorId === this.meuId()));
+    return (
+      this.auth.tem('ADMIN') ||
+      (this.auth.tem('CORRETOR') && (!v.corretorId || v.corretorId === this.meuId()))
+    );
   }
 
   protected podeConfirmar(v: Visita): boolean {
@@ -207,15 +319,26 @@ export class VisitasPage {
       return this.responsavel(v);
     }
     // Novo horário: confirma a outra parte (quem não pediu o reagendamento).
-    return v.status === 'REAGENDAMENTO_SOLICITADO' && v.reagendamentoPor !== this.meuId() && (v.clienteId === this.meuId() || this.responsavel(v));
+    return (
+      v.status === 'REAGENDAMENTO_SOLICITADO' &&
+      v.reagendamentoPor !== this.meuId() &&
+      (v.clienteId === this.meuId() || this.responsavel(v))
+    );
   }
 
   protected podeReagendar(v: Visita): boolean {
-    return (v.status === 'SOLICITADA' || v.status === 'CONFIRMADA') && (v.clienteId === this.meuId() || v.corretorId === this.meuId());
+    return (
+      (v.status === 'SOLICITADA' || v.status === 'CONFIRMADA') &&
+      (v.clienteId === this.meuId() || v.corretorId === this.meuId())
+    );
   }
 
   protected podeRegistrar(v: Visita): boolean {
-    return v.status === 'CONFIRMADA' && this.responsavel(v) && new Date(v.inicioConfirmado ?? 0).getTime() < Date.now();
+    return (
+      v.status === 'CONFIRMADA' &&
+      this.responsavel(v) &&
+      new Date(v.inicioConfirmado ?? 0).getTime() < Date.now()
+    );
   }
 
   protected podeCancelar(v: Visita): boolean {
@@ -263,7 +386,11 @@ export class VisitasPage {
       return;
     }
     const inicio = new Date(this.formReagendar.getRawValue().inicio).toISOString();
-    this.executar(this.visitas.reagendar(this.emEdicao.id, inicio), 'Novo horário enviado para a outra parte confirmar.', () => this.reagendarAberto.set(false));
+    this.executar(
+      this.visitas.reagendar(this.emEdicao.id, inicio),
+      'Novo horário enviado para a outra parte confirmar.',
+      () => this.reagendarAberto.set(false),
+    );
   }
 
   protected abrirResultado(v: Visita): void {
@@ -278,6 +405,10 @@ export class VisitasPage {
       return;
     }
     const v = this.formResultado.getRawValue();
-    this.executar(this.visitas.registrarResultado(this.emEdicao.id, v.realizada, v.resultado), 'Resultado registrado.', () => this.resultadoAberto.set(false));
+    this.executar(
+      this.visitas.registrarResultado(this.emEdicao.id, v.realizada, v.resultado),
+      'Resultado registrado.',
+      () => this.resultadoAberto.set(false),
+    );
   }
 }

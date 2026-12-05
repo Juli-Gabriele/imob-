@@ -8,7 +8,11 @@ import { ImovelService, IndicadoresImovel } from '../../core/services/imovel.ser
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 import { WhatsappService } from '../../core/services/whatsapp.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
-import { CelulaDirective, ColunaTabela, DataTableComponent } from '../../shared/components/data-table/data-table.component';
+import {
+  CelulaDirective,
+  ColunaTabela,
+  DataTableComponent,
+} from '../../shared/components/data-table/data-table.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
@@ -19,15 +23,31 @@ import { StatusLabelPipe } from '../../shared/pipes/status-label.pipe';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
 
-/** Imóveis do proprietário: status, envio para aprovação, retirada, disponibilidade e indicadores. */
 @Component({
   selector: 'app-meus-imoveis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideAngularModule, ButtonComponent, CelulaDirective, DataTableComponent, ModalComponent, PageHeaderComponent, SkeletonComponent, StatusBadgeComponent, MoedaBrlPipe, StatusLabelPipe],
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    ButtonComponent,
+    CelulaDirective,
+    DataTableComponent,
+    ModalComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatusBadgeComponent,
+    MoedaBrlPipe,
+    StatusLabelPipe,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header titulo="Meus imóveis" subtitulo="Cadastre, edite e acompanhe o desempenho dos seus anúncios.">
-        <a appButton routerLink="/proprietario/imoveis/novo"><lucide-icon [img]="iconeMais" [size]="18" aria-hidden="true" /> Cadastrar imóvel</a>
+      <app-page-header
+        titulo="Meus imóveis"
+        subtitulo="Cadastre, edite e acompanhe o desempenho dos seus anúncios."
+      >
+        <a appButton routerLink="/proprietario/imoveis/novo"
+          ><lucide-icon [img]="iconeMais" [size]="18" aria-hidden="true" /> Cadastrar imóvel</a
+        >
       </app-page-header>
 
       <app-data-table
@@ -52,10 +72,14 @@ import { executarAcao } from '../../shared/utils/acao';
         </ng-template>
         <ng-template appCelula="preco" let-im>
           @if (im.venda) {
-            <span class="sub">Venda <strong>{{ im.precoVenda | moedaBrl: true }}</strong></span>
+            <span class="sub"
+              >Venda <strong>{{ im.precoVenda | moedaBrl: true }}</strong></span
+            >
           }
           @if (im.aluguel) {
-            <span class="sub">Aluguel <strong>{{ im.valorAluguel | moedaBrl: true }}</strong></span>
+            <span class="sub"
+              >Aluguel <strong>{{ im.valorAluguel | moedaBrl: true }}</strong></span
+            >
           }
         </ng-template>
         <ng-template appCelula="status" let-im>
@@ -72,38 +96,89 @@ import { executarAcao } from '../../shared/utils/acao';
         <ng-template appCelula="acoes" let-im>
           <div class="acoes-linha">
             @if (im.statusAprovacao !== 'PENDENTE') {
-              <a appButton tamanho="sm" variante="contorno" [routerLink]="['/proprietario/imoveis', im.id, 'editar']">Editar</a>
+              <a
+                appButton
+                tamanho="sm"
+                variante="contorno"
+                [routerLink]="['/proprietario/imoveis', im.id, 'editar']"
+                >Editar</a
+              >
             }
             @if (['RASCUNHO', 'REJEITADO', 'RETIRADO'].includes(im.statusAprovacao)) {
-              <button appButton type="button" tamanho="sm" (click)="submeter(im)">Enviar para aprovação</button>
+              <button appButton type="button" tamanho="sm" (click)="submeter(im)">
+                Enviar para aprovação
+              </button>
             }
             @if (im.statusAprovacao === 'APROVADO') {
               @for (f of finalidadesDe(im); track f) {
-                <button appButton type="button" tamanho="sm" variante="fantasma" (click)="alternarDisponibilidade(im, f)">
-                  {{ disponivel(im, f) ? 'Pausar' : 'Reativar' }} {{ f === 'VENDA' ? 'venda' : 'aluguel' }}
+                <button
+                  appButton
+                  type="button"
+                  tamanho="sm"
+                  variante="fantasma"
+                  (click)="alternarDisponibilidade(im, f)"
+                >
+                  {{ disponivel(im, f) ? 'Pausar' : 'Reativar' }}
+                  {{ f === 'VENDA' ? 'venda' : 'aluguel' }}
                 </button>
               }
-              <button appButton type="button" tamanho="sm" variante="fantasma" (click)="verIndicadores(im)">Indicadores</button>
-              <a appButton tamanho="sm" variante="fantasma" [routerLink]="['/imoveis', im.id]">Ver anúncio</a>
-              <button appButton type="button" tamanho="sm" variante="perigo" (click)="retirar(im)">Retirar</button>
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                variante="fantasma"
+                (click)="verIndicadores(im)"
+              >
+                Indicadores
+              </button>
+              <a appButton tamanho="sm" variante="fantasma" [routerLink]="['/imoveis', im.id]"
+                >Ver anúncio</a
+              >
+              <button appButton type="button" tamanho="sm" variante="perigo" (click)="retirar(im)">
+                Retirar
+              </button>
             }
-            <button appButton type="button" tamanho="sm" variante="secundario" [carregando]="contatando() === im.id" aria-label="Conversar com corretor pelo WhatsApp" (click)="conversarComCorretor(im)">
-              <lucide-icon [img]="iconeWhatsapp" [size]="16" aria-hidden="true" /> Conversar com corretor
+            <button
+              appButton
+              type="button"
+              tamanho="sm"
+              variante="secundario"
+              [carregando]="contatando() === im.id"
+              aria-label="Conversar com corretor pelo WhatsApp"
+              (click)="conversarComCorretor(im)"
+            >
+              <lucide-icon [img]="iconeWhatsapp" [size]="16" aria-hidden="true" /> Conversar com
+              corretor
             </button>
           </div>
         </ng-template>
       </app-data-table>
     </div>
 
-    <app-modal [titulo]="'Indicadores: ' + (selecionado()?.titulo ?? '')" [(aberto)]="indicadoresAbertos">
+    <app-modal
+      [titulo]="'Indicadores: ' + (selecionado()?.titulo ?? '')"
+      [(aberto)]="indicadoresAbertos"
+    >
       @if (indicadores.carregando()) {
         <app-skeleton variante="texto" [linhas]="4" />
       } @else if (indicadores.valor(); as ind) {
         <div class="indicadores">
-          <div><strong>{{ ind.visualizacoes }}</strong><span>visualizações</span></div>
-          <div><strong>{{ ind.favoritos }}</strong><span>favoritos</span></div>
-          <div><strong>{{ total(ind.visitas) }}</strong><span>visitas</span></div>
-          <div><strong>{{ total(ind.propostas) }}</strong><span>propostas</span></div>
+          <div>
+            <strong>{{ ind.visualizacoes }}</strong
+            ><span>visualizações</span>
+          </div>
+          <div>
+            <strong>{{ ind.favoritos }}</strong
+            ><span>favoritos</span>
+          </div>
+          <div>
+            <strong>{{ total(ind.visitas) }}</strong
+            ><span>visitas</span>
+          </div>
+          <div>
+            <strong>{{ total(ind.propostas) }}</strong
+            ><span>propostas</span>
+          </div>
         </div>
         <h3 class="secao-titulo">Visitas por situação</h3>
         <ul class="por-status">
@@ -125,15 +200,53 @@ import { executarAcao } from '../../shared/utils/acao';
     </app-modal>
   `,
   styles: `
-    .imovel { display: flex; gap: var(--space-3); align-items: center; }
-    .imovel img { width: 72px; height: 54px; flex-shrink: 0; object-fit: cover; border-radius: 6px; background: var(--color-light); }
-    .imovel div { display: flex; flex-direction: column; }
-    .sub { display: block; font-size: var(--font-size-xs); color: var(--color-muted); }
-    .indicadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
-    .indicadores div { display: flex; flex-direction: column; align-items: center; padding: var(--space-3); border-radius: var(--radius-field); background: var(--color-light); }
-    .indicadores strong { font-size: var(--font-size-2xl); color: var(--color-primary); }
-    .indicadores span { font-size: var(--font-size-xs); color: var(--color-muted); }
-    .por-status { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; }
+    .imovel {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+    }
+    .imovel img {
+      width: 72px;
+      height: 54px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--color-light);
+    }
+    .imovel div {
+      display: flex;
+      flex-direction: column;
+    }
+    .indicadores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .indicadores div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-3);
+      border-radius: var(--radius-field);
+      background: var(--color-light);
+    }
+    .indicadores strong {
+      font-size: var(--font-size-2xl);
+      color: var(--color-primary);
+    }
+    .indicadores span {
+      font-size: var(--font-size-xs);
+      color: var(--color-muted);
+    }
+    .por-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin: var(--space-2) 0 var(--space-4);
+      padding: 0;
+      list-style: none;
+    }
   `,
 })
 export class MeusImoveisPage {
@@ -156,10 +269,16 @@ export class MeusImoveisPage {
 
   protected readonly indicadoresAbertos = signal(false);
   protected readonly selecionado = signal<ImovelResumo | null>(null);
-  protected readonly indicadores = carga<IndicadoresImovel | undefined, number | null>((id) => (id ? this.imoveis.indicadores(id) : of(undefined)), () => this.selecionado()?.id ?? null);
+  protected readonly indicadores = carga<IndicadoresImovel | undefined, number | null>(
+    (id) => (id ? this.imoveis.indicadores(id) : of(undefined)),
+    () => this.selecionado()?.id ?? null,
+  );
 
   protected finalidadesDe(im: ImovelResumo): Finalidade[] {
-    return [...(im.venda ? (['VENDA'] as const) : []), ...(im.aluguel ? (['ALUGUEL'] as const) : [])];
+    return [
+      ...(im.venda ? (['VENDA'] as const) : []),
+      ...(im.aluguel ? (['ALUGUEL'] as const) : []),
+    ];
   }
 
   protected disponivel(im: ImovelResumo, f: Finalidade): boolean {
@@ -179,7 +298,10 @@ export class MeusImoveisPage {
   }
 
   protected submeter(im: ImovelResumo): void {
-    this.executar(this.imoveis.submeter(im.id), 'Imóvel enviado para aprovação. Avisaremos quando for revisado.');
+    this.executar(
+      this.imoveis.submeter(im.id),
+      'Imóvel enviado para aprovação. Avisaremos quando for revisado.',
+    );
   }
 
   protected async retirar(im: ImovelResumo): Promise<void> {
@@ -197,11 +319,16 @@ export class MeusImoveisPage {
   protected alternarDisponibilidade(im: ImovelResumo, finalidade: Finalidade): void {
     const atual = finalidade === 'VENDA' ? im.dispVenda : im.dispAluguel;
     if (atual !== 'DISPONIVEL' && atual !== 'INDISPONIVEL') {
-      this.toast.alerta('Este imóvel está em negociação ou já foi fechado; a disponibilidade não pode ser alterada.');
+      this.toast.alerta(
+        'Este imóvel está em negociação ou já foi fechado; a disponibilidade não pode ser alterada.',
+      );
       return;
     }
     const status = atual === 'DISPONIVEL' ? 'INDISPONIVEL' : 'DISPONIVEL';
-    this.executar(this.imoveis.mudarDisponibilidade(im.id, { finalidade, status }), status === 'DISPONIVEL' ? 'Anúncio reativado.' : 'Anúncio pausado.');
+    this.executar(
+      this.imoveis.mudarDisponibilidade(im.id, { finalidade, status }),
+      status === 'DISPONIVEL' ? 'Anúncio reativado.' : 'Anúncio pausado.',
+    );
   }
 
   protected async conversarComCorretor(im: ImovelResumo): Promise<void> {

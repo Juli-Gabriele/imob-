@@ -4,7 +4,6 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Papel } from '../../shared/models';
 import { AuthService } from './auth.service';
 
-/** Sem sessão → `/login?returnUrl=...`. */
 export const authGuard: CanActivateFn = (_rota, estado) => {
   const auth = inject(AuthService);
   if (auth.logado()) {
@@ -13,7 +12,7 @@ export const authGuard: CanActivateFn = (_rota, estado) => {
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: estado.url } });
 };
 
-/** Perfil incorreto → `/acesso-negado`. A permissão definitiva é sempre do backend. */
+/** A permissão definitiva é sempre do backend. */
 export function roleGuard(papeis: Papel[]): CanActivateFn {
   return (_rota, estado) => {
     const auth = inject(AuthService);
@@ -25,7 +24,6 @@ export function roleGuard(papeis: Papel[]): CanActivateFn {
   };
 }
 
-/** Usuário logado não volta para login e cadastro: vai para o painel. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.logado() ? inject(Router).parseUrl(auth.painelUrl()) : true;

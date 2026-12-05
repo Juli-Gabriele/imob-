@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 
 import { ButtonComponent } from '../../shared/components/button/button.component';
 
-/** 404. */
 @Component({
   selector: 'app-nao-encontrada-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,9 +21,19 @@ import { ButtonComponent } from '../../shared/components/button/button.component
     </div>
   `,
   styles: `
-    .centro { text-align: center; }
-    .centro .row { justify-content: center; }
-    .codigo { margin: 0; font-size: 4rem; font-weight: 800; line-height: 1; color: var(--color-primary); }
+    .centro {
+      text-align: center;
+    }
+    .centro .row {
+      justify-content: center;
+    }
+    .codigo {
+      margin: 0;
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--color-primary);
+    }
   `,
 })
 export class NaoEncontradaPage {}

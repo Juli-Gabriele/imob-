@@ -7,7 +7,11 @@ import { aplicarErrosDeCampo, mensagemDeErro } from '../../core/http/erros';
 import { CorretorService } from '../../core/services/gestao.service';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
-import { CelulaDirective, ColunaTabela, DataTableComponent } from '../../shared/components/data-table/data-table.component';
+import {
+  CelulaDirective,
+  ColunaTabela,
+  DataTableComponent,
+} from '../../shared/components/data-table/data-table.component';
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -17,20 +21,42 @@ import { somenteDigitos } from '../../shared/validators/documentos';
 import { cpfValidator, telefoneValidator } from '../../shared/validators/validators';
 import { carga } from '../../shared/utils/carga';
 
-/** Clientes em atendimento pelo corretor, com cadastro de lead. */
 @Component({
   selector: 'app-clientes-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, LucideAngularModule, ButtonComponent, CelulaDirective, DataTableComponent, FormFieldComponent, ModalComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    LucideAngularModule,
+    ButtonComponent,
+    CelulaDirective,
+    DataTableComponent,
+    FormFieldComponent,
+    ModalComponent,
+    PageHeaderComponent,
+    StatusBadgeComponent,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header titulo="Clientes" subtitulo="Clientes que você atende, por conversa, visita, proposta ou cadastro.">
-        <button appButton type="button" (click)="abrirNovo()"><lucide-icon [img]="iconeNovo" [size]="18" aria-hidden="true" /> Cadastrar cliente</button>
+      <app-page-header
+        titulo="Clientes"
+        subtitulo="Clientes que você atende, por conversa, visita, proposta ou cadastro."
+      >
+        <button appButton type="button" (click)="abrirNovo()">
+          <lucide-icon [img]="iconeNovo" [size]="18" aria-hidden="true" /> Cadastrar cliente
+        </button>
       </app-page-header>
 
       <div class="filtros-barra">
         <label class="sr-only" for="cl-busca">Buscar cliente</label>
-        <input id="cl-busca" class="input busca" type="search" placeholder="Buscar por nome ou e-mail" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+        <input
+          id="cl-busca"
+          class="input busca"
+          type="search"
+          placeholder="Buscar por nome ou e-mail"
+          [value]="busca()"
+          (input)="busca.set($any($event.target).value)"
+        />
       </div>
 
       <app-data-table
@@ -52,7 +78,13 @@ import { carga } from '../../shared/utils/carga';
         </ng-template>
         <ng-template appCelula="acoes" let-c>
           <div class="acoes-linha">
-            <a appButton tamanho="sm" variante="contorno" [routerLink]="['/corretor/clientes', c.id]">Abrir ficha</a>
+            <a
+              appButton
+              tamanho="sm"
+              variante="contorno"
+              [routerLink]="['/corretor/clientes', c.id]"
+              >Abrir ficha</a
+            >
           </div>
         </ng-template>
       </app-data-table>
@@ -62,10 +94,20 @@ import { carga } from '../../shared/utils/carga';
       <form id="form-lead" class="stack" [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
         <p class="alerta-info">O cliente recebe um e-mail para ativar a conta e definir a senha.</p>
         <div class="grid grid--2">
-          <app-form-field label="Nome" fieldId="ld-nome" [control]="form.controls.nome" [obrigatorio]="true">
+          <app-form-field
+            label="Nome"
+            fieldId="ld-nome"
+            [control]="form.controls.nome"
+            [obrigatorio]="true"
+          >
             <input id="ld-nome" class="input" formControlName="nome" />
           </app-form-field>
-          <app-form-field label="E-mail" fieldId="ld-email" [control]="form.controls.email" [obrigatorio]="true">
+          <app-form-field
+            label="E-mail"
+            fieldId="ld-email"
+            [control]="form.controls.email"
+            [obrigatorio]="true"
+          >
             <input id="ld-email" class="input" type="email" formControlName="email" />
           </app-form-field>
           <app-form-field label="CPF" fieldId="ld-cpf" [control]="form.controls.cpf">
@@ -76,18 +118,29 @@ import { carga } from '../../shared/utils/carga';
           </app-form-field>
         </div>
         <app-form-field label="Observações" fieldId="ld-obs">
-          <textarea id="ld-obs" class="textarea" rows="3" formControlName="observacoes" placeholder="O que o cliente procura?"></textarea>
+          <textarea
+            id="ld-obs"
+            class="textarea"
+            rows="3"
+            formControlName="observacoes"
+            placeholder="O que o cliente procura?"
+          ></textarea>
         </app-form-field>
       </form>
       <ng-container modal-rodape>
-        <button appButton type="button" variante="fantasma" (click)="novoAberto.set(false)">Cancelar</button>
-        <button appButton type="submit" form="form-lead" [carregando]="salvando()">Cadastrar</button>
+        <button appButton type="button" variante="fantasma" (click)="novoAberto.set(false)">
+          Cancelar
+        </button>
+        <button appButton type="submit" form="form-lead" [carregando]="salvando()">
+          Cadastrar
+        </button>
       </ng-container>
     </app-modal>
   `,
   styles: `
-    .busca { max-width: 360px; }
-    .sub { display: block; font-size: var(--font-size-xs); color: var(--color-muted); }
+    .busca {
+      max-width: 360px;
+    }
   `,
 })
 export class ClientesPage {
@@ -101,11 +154,18 @@ export class ClientesPage {
   protected readonly filtrados = computed(() => {
     const q = this.busca().trim().toLowerCase();
     const todos = this.lista.valor()?.content ?? [];
-    return q ? todos.filter((c) => c.nome.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) : todos;
+    return q
+      ? todos.filter((c) => c.nome.toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
+      : todos;
   });
   protected readonly colunas: ColunaTabela<ClienteAtendido>[] = [
     { chave: 'nome', titulo: 'Cliente' },
-    { chave: 'telefone', titulo: 'Telefone', valor: (c) => c.telefone ?? '—', ocultarNoCelular: true },
+    {
+      chave: 'telefone',
+      titulo: 'Telefone',
+      valor: (c) => c.telefone ?? '—',
+      ocultarNoCelular: true,
+    },
     { chave: 'conta', titulo: 'Conta' },
     { chave: 'acoes', titulo: 'Ações', alinhar: 'direita' },
   ];

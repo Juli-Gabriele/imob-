@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
 
-/**
- * Diálogo de confirmação global, controlado pelo `ConfirmDialogService`.
- * Fica uma vez no componente raiz.
- */
 @Component({
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,7 +20,9 @@ import { ModalComponent } from '../modal/modal.component';
       <app-modal [titulo]="p.titulo" tamanho="sm" [aberto]="true" (fechado)="cancelar()">
         <p>{{ p.mensagem }}</p>
         @if (p.pedirJustificativa) {
-          <label class="rotulo" for="confirm-justificativa">{{ p.rotuloJustificativa ?? 'Justificativa' }}</label>
+          <label class="rotulo" for="confirm-justificativa">{{
+            p.rotuloJustificativa ?? 'Justificativa'
+          }}</label>
           <textarea
             id="confirm-justificativa"
             class="textarea"
@@ -28,7 +33,9 @@ import { ModalComponent } from '../modal/modal.component';
           ></textarea>
         }
         <div modal-rodape>
-          <button appButton type="button" variante="fantasma" (click)="cancelar()">{{ p.textoCancelar ?? 'Cancelar' }}</button>
+          <button appButton type="button" variante="fantasma" (click)="cancelar()">
+            {{ p.textoCancelar ?? 'Cancelar' }}
+          </button>
           <button
             appButton
             type="button"
@@ -43,7 +50,12 @@ import { ModalComponent } from '../modal/modal.component';
     }
   `,
   styles: `
-    .rotulo { display: block; margin: var(--space-3) 0 var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }
+    .rotulo {
+      display: block;
+      margin: var(--space-3) 0 var(--space-1);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+    }
   `,
 })
 export class ConfirmDialogComponent {

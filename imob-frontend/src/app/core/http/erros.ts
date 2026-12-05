@@ -3,16 +3,22 @@ import { FormGroup } from '@angular/forms';
 
 import { ApiProblem } from '../../shared/models';
 
-/** Lê o ProblemDetail do backend, se houver. */
 function problemaDe(erro: unknown): ApiProblem | null {
-  if (erro instanceof HttpErrorResponse && erro.error && typeof erro.error === 'object' && 'status' in erro.error) {
+  if (
+    erro instanceof HttpErrorResponse &&
+    erro.error &&
+    typeof erro.error === 'object' &&
+    'status' in erro.error
+  ) {
     return erro.error as ApiProblem;
   }
   return null;
 }
 
-/** Mensagem amigável para exibir ao usuário. */
-export function mensagemDeErro(erro: unknown, padrao = 'Não foi possível concluir a operação.'): string {
+export function mensagemDeErro(
+  erro: unknown,
+  padrao = 'Não foi possível concluir a operação.',
+): string {
   if (erro instanceof HttpErrorResponse && erro.status === 0) {
     return 'Sem conexão com o servidor. Verifique sua internet e tente novamente.';
   }
@@ -23,11 +29,12 @@ export function codigoDeErro(erro: unknown): string | undefined {
   return problemaDe(erro)?.code;
 }
 
-/**
- * Coloca os erros por campo do backend (`errors[]`) nos controles do formulário, para
- * aparecerem embaixo de cada campo. Devolve true se algum campo foi marcado.
- */
-export function aplicarErrosDeCampo(form: FormGroup, erro: unknown, mapa: Record<string, string> = {}): boolean {
+/** Marca os `errors[]` do backend nos controles. Devolve true se algum campo foi marcado. */
+export function aplicarErrosDeCampo(
+  form: FormGroup,
+  erro: unknown,
+  mapa: Record<string, string> = {},
+): boolean {
   const erros = problemaDe(erro)?.errors ?? [];
   let marcou = false;
   for (const e of erros) {

@@ -12,10 +12,7 @@ import { LucideAngularModule, X } from 'lucide-angular';
 
 let proximoId = 0;
 
-/**
- * Janela modal acessível sobre o `<dialog>` nativo (foco preso, Esc fecha, fundo inerte).
- * Controle por `[(aberto)]`. Conteúdo projetado; rodapé com `<div modal-rodape>`.
- */
+/** Sobre o `<dialog>` nativo. Controle por `[(aberto)]`; rodapé com `<div modal-rodape>`. */
 @Component({
   selector: 'app-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,20 +42,66 @@ let proximoId = 0;
     .modal {
       width: min(560px, calc(100vw - 2rem));
       max-height: calc(100dvh - 2rem);
-      padding: 0; border: none; border-radius: var(--radius-card);
-      box-shadow: var(--shadow-lg); color: var(--color-text);
+      padding: 0;
+      border: none;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-lg);
+      color: var(--color-text);
     }
-    .modal.lg { width: min(820px, calc(100vw - 2rem)); }
-    .modal.sm { width: min(420px, calc(100vw - 2rem)); }
-    .modal::backdrop { background: rgba(11, 31, 68, 0.55); }
-    .conteudo { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
-    .topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); }
-    .titulo { margin: 0; font-size: var(--font-size-lg); }
-    .fechar { display: inline-flex; padding: var(--space-2); border: none; background: transparent; border-radius: var(--radius-field); cursor: pointer; color: var(--color-muted); }
-    .fechar:hover { background: var(--color-surface); color: var(--color-text); }
-    .corpo { padding: var(--space-5); overflow-y: auto; }
-    .rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); }
-    .rodape:empty { display: none; }
+    .modal.lg {
+      width: min(820px, calc(100vw - 2rem));
+    }
+    .modal.sm {
+      width: min(420px, calc(100vw - 2rem));
+    }
+    .modal::backdrop {
+      background: rgba(11, 31, 68, 0.55);
+    }
+    .conteudo {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 2rem);
+    }
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .titulo {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+    .fechar {
+      display: inline-flex;
+      padding: var(--space-2);
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-field);
+      cursor: pointer;
+      color: var(--color-muted);
+    }
+    .fechar:hover {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+    .corpo {
+      padding: var(--space-5);
+      overflow-y: auto;
+    }
+    .rodape {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--color-border);
+    }
+    .rodape:empty {
+      display: none;
+    }
   `,
 })
 export class ModalComponent {
@@ -93,7 +136,6 @@ export class ModalComponent {
     this.fechado.emit();
   }
 
-  /** Clique no fundo (fora do conteúdo) fecha o modal. */
   protected aoClicarFundo(evento: MouseEvent): void {
     if (evento.target === this.dialogo().nativeElement) {
       this.fechar();

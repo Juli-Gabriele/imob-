@@ -6,7 +6,11 @@ const ZONA = 'America/Sao_Paulo';
 const FORMATOS: Record<Exclude<FormatoDataHora, 'relativo'>, Intl.DateTimeFormat> = {
   data: new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: ZONA }),
   hora: new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short', timeZone: ZONA }),
-  dataHora: new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: ZONA }),
+  dataHora: new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: ZONA,
+  }),
 };
 const RELATIVO = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
 
@@ -16,7 +20,10 @@ const RELATIVO = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
  */
 @Pipe({ name: 'dataHora' })
 export class DataHoraPipe implements PipeTransform {
-  transform(valor: string | Date | null | undefined, formato: FormatoDataHora = 'dataHora'): string {
+  transform(
+    valor: string | Date | null | undefined,
+    formato: FormatoDataHora = 'dataHora',
+  ): string {
     if (!valor) {
       return '—';
     }

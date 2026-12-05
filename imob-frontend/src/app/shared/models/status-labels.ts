@@ -1,7 +1,3 @@
-/**
- * Rótulos em português e tom visual de cada status, usados pelo `status-badge`
- * e pelo pipe `statusLabel`.
- */
 export type TomStatus = 'neutro' | 'info' | 'sucesso' | 'alerta' | 'perigo';
 
 export interface RotuloStatus {
@@ -79,5 +75,7 @@ export function rotuloStatus(status: string | null | undefined): RotuloStatus {
   if (!status) {
     return { label: '—', tom: 'neutro' };
   }
-  return ROTULOS_STATUS[status] ?? { label: status.replaceAll('_', ' ').toLowerCase(), tom: 'neutro' };
+  return (
+    ROTULOS_STATUS[status] ?? { label: status.replaceAll('_', ' ').toLowerCase(), tom: 'neutro' }
+  );
 }

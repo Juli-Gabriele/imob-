@@ -1,22 +1,33 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, firstValueFrom, map, of, shareReplay, switchMap } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  finalize,
+  firstValueFrom,
+  map,
+  of,
+  shareReplay,
+  switchMap,
+} from 'rxjs';
 
-import { AtivarContaRequest, Conta, LoginRequest, Papel, RedefinirSenhaRequest, RegistroRequest, TokenResponse } from '../../shared/models';
+import {
+  AtivarContaRequest,
+  Conta,
+  LoginRequest,
+  Papel,
+  RedefinirSenhaRequest,
+  RegistroRequest,
+  TokenResponse,
+} from '../../shared/models';
 import { BASE_AREA } from '../../shared/utils/areas';
 import { API_CONFIG, apiPath } from '../config/api.config';
 
 /** Quem tem mais de um papel vai para o painel do de maior prioridade. */
 const PRIORIDADE: Papel[] = ['ADMIN', 'CORRETOR', 'PROPRIETARIO', 'CLIENTE'];
 
-/**
- * Sessão do usuário (seção 1.2 da documentação do backend):
- * - o access token (JWT, 15 min) fica só em memória, neste serviço;
- * - o refresh token fica num cookie HttpOnly que o navegador envia em `/auth/*`;
- * - ao abrir o app, `iniciar()` tenta renovar a sessão pelo cookie.
- * O perfil e os papéis vêm sempre do backend.
- */
+/** Access token só em memória; o refresh token fica num cookie HttpOnly enviado em `/auth/*`. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -35,7 +46,14 @@ export class AuthService {
   });
   readonly nomeExibicao = computed(() => {
     const u = this._usuario();
-    return u?.nome ?? u?.cliente?.nome ?? u?.proprietario?.nomeRazao ?? u?.corretor?.nome ?? u?.email ?? '';
+    return (
+      u?.nome ??
+      u?.cliente?.nome ??
+      u?.proprietario?.nomeRazao ??
+      u?.corretor?.nome ??
+      u?.email ??
+      ''
+    );
   });
   readonly painelUrl = computed(() => {
     const p = this.papelPrincipal();
@@ -50,7 +68,6 @@ export class AuthService {
     return this._usuario()?.papeis.includes(papel) ?? false;
   }
 
-  /** Executado na inicialização: recupera a sessão pelo cookie de refresh, se houver. */
   iniciar(): Promise<void> {
     return firstValueFrom(this.renovar().pipe(map(() => undefined)));
   }
@@ -61,31 +78,29 @@ export class AuthService {
       .pipe(map((r) => this.abrirSessao(r)));
   }
 
-  /** Cadastro e, em seguida, login com as mesmas credenciais. */
   registrar(req: RegistroRequest): Observable<Conta> {
     return this.http
       .post<Conta>(apiPath(this.config, '/auth/register'), req)
       .pipe(switchMap(() => this.login({ email: req.email, senha: req.senha })));
   }
 
-  /**
-   * Renova o access token pelo cookie. Chamadas simultâneas compartilham a mesma
-   * requisição. Devolve o novo token, ou null se a sessão acabou.
-   */
+  /** Chamadas simultâneas compartilham a mesma requisição. Devolve null se a sessão acabou. */
   renovar(): Observable<string | null> {
     if (!this.renovacao$) {
-      this.renovacao$ = this.http.post<TokenResponse>(apiPath(this.config, '/auth/refresh'), {}).pipe(
-        map((r) => {
-          this.abrirSessao(r);
-          return r.accessToken;
-        }),
-        catchError(() => {
-          this.limpar();
-          return of(null);
-        }),
-        finalize(() => (this.renovacao$ = null)),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
+      this.renovacao$ = this.http
+        .post<TokenResponse>(apiPath(this.config, '/auth/refresh'), {})
+        .pipe(
+          map((r) => {
+            this.abrirSessao(r);
+            return r.accessToken;
+          }),
+          catchError(() => {
+            this.limpar();
+            return of(null);
+          }),
+          finalize(() => (this.renovacao$ = null)),
+          shareReplay({ bufferSize: 1, refCount: false }),
+        );
     }
     return this.renovacao$;
   }
@@ -113,27 +128,32 @@ export class AuthService {
     return this.http.post<Conta>(apiPath(this.config, '/auth/activate'), req);
   }
 
-  /** Atualiza os dados da conta depois de editar o perfil. */
   atualizarConta(conta: Conta): void {
     this._usuario.set(conta);
   }
 
-  /** Limpa a sessão local (logout, 401 sem renovação). */
   limpar(): void {
     this.accessToken = null;
     this._usuario.set(null);
   }
 
-  /** Destino depois do login: o `returnUrl`, se o perfil pode acessá-lo; senão o painel. */
+  /** `returnUrl` só se for caminho interno (`//` levaria a outro domínio) e o perfil puder acessá-lo. */
   destinoAposLogin(returnUrl: string | null | undefined): string {
-    if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && this.podeAcessar(returnUrl)) {
+    if (
+      returnUrl &&
+      returnUrl.startsWith('/') &&
+      !returnUrl.startsWith('//') &&
+      this.podeAcessar(returnUrl)
+    ) {
       return returnUrl;
     }
     return this.painelUrl();
   }
 
   private podeAcessar(url: string): boolean {
-    const area = (Object.entries(BASE_AREA) as [Papel, string][]).find(([, prefixo]) => url.startsWith(prefixo));
+    const area = (Object.entries(BASE_AREA) as [Papel, string][]).find(([, prefixo]) =>
+      url.startsWith(prefixo),
+    );
     return !area || this.tem(area[0]);
   }
 

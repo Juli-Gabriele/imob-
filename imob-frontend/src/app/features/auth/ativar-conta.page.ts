@@ -8,7 +8,6 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 import { confirmarSenhaValidator, senhaForteValidator } from '../../shared/validators/validators';
 
-/** Ativação da conta de um lead cadastrado pelo corretor, pelo link do convite (`?token=...`). */
 @Component({
   selector: 'app-ativar-conta-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +17,9 @@ import { confirmarSenhaValidator, senhaForteValidator } from '../../shared/valid
       <div class="auth-card">
         <h1>Ativar conta</h1>
         @if (!token()) {
-          <p class="alerta-erro" role="alert">Link inválido. Peça ao seu corretor um novo convite.</p>
+          <p class="alerta-erro" role="alert">
+            Link inválido. Peça ao seu corretor um novo convite.
+          </p>
         } @else if (concluido()) {
           <p class="subtitulo">Conta ativada! Entre com o seu e-mail e a senha que você criou.</p>
           <a appButton [bloco]="true" routerLink="/login">Ir para o login</a>
@@ -28,11 +29,33 @@ import { confirmarSenhaValidator, senhaForteValidator } from '../../shared/valid
             @if (erro()) {
               <p class="alerta-erro" role="alert">{{ erro() }}</p>
             }
-            <app-form-field label="Senha" fieldId="atv-senha" [control]="form.controls.senha" [obrigatorio]="true">
-              <input id="atv-senha" class="input" type="password" formControlName="senha" autocomplete="new-password" />
+            <app-form-field
+              label="Senha"
+              fieldId="atv-senha"
+              [control]="form.controls.senha"
+              [obrigatorio]="true"
+            >
+              <input
+                id="atv-senha"
+                class="input"
+                type="password"
+                formControlName="senha"
+                autocomplete="new-password"
+              />
             </app-form-field>
-            <app-form-field label="Confirmar senha" fieldId="atv-conf" [control]="form.controls.confirmacao" [obrigatorio]="true">
-              <input id="atv-conf" class="input" type="password" formControlName="confirmacao" autocomplete="new-password" />
+            <app-form-field
+              label="Confirmar senha"
+              fieldId="atv-conf"
+              [control]="form.controls.confirmacao"
+              [obrigatorio]="true"
+            >
+              <input
+                id="atv-conf"
+                class="input"
+                type="password"
+                formControlName="confirmacao"
+                autocomplete="new-password"
+              />
             </app-form-field>
             <label class="checkbox">
               <input type="checkbox" formControlName="aceiteTermos" />
@@ -41,7 +64,9 @@ import { confirmarSenhaValidator, senhaForteValidator } from '../../shared/valid
             @if (form.controls.aceiteTermos.touched && form.controls.aceiteTermos.invalid) {
               <p class="texto-erro">É preciso aceitar os termos para ativar a conta.</p>
             }
-            <button appButton type="submit" [bloco]="true" [carregando]="enviando()">Ativar conta</button>
+            <button appButton type="submit" [bloco]="true" [carregando]="enviando()">
+              Ativar conta
+            </button>
           </form>
         }
       </div>
@@ -71,15 +96,17 @@ export class AtivarContaPage {
     }
     const v = this.form.getRawValue();
     this.enviando.set(true);
-    this.auth.ativarConta({ token: this.token() ?? '', senha: v.senha, aceiteTermos: v.aceiteTermos }).subscribe({
-      next: () => {
-        this.enviando.set(false);
-        this.concluido.set(true);
-      },
-      error: (e: unknown) => {
-        this.enviando.set(false);
-        this.erro.set(mensagemDeErro(e));
-      },
-    });
+    this.auth
+      .ativarConta({ token: this.token() ?? '', senha: v.senha, aceiteTermos: v.aceiteTermos })
+      .subscribe({
+        next: () => {
+          this.enviando.set(false);
+          this.concluido.set(true);
+        },
+        error: (e: unknown) => {
+          this.enviando.set(false);
+          this.erro.set(mensagemDeErro(e));
+        },
+      });
   }
 }

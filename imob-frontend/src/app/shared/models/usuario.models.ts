@@ -27,7 +27,6 @@ export interface CorretorPerfil {
   disponivel: boolean;
 }
 
-/** Conta do usuário logado (`GET /users/me`). O perfil e os papéis vêm sempre do backend. */
 export interface Conta {
   id: number;
   email: string;
@@ -50,8 +49,6 @@ export interface UsuarioResumo {
   cpfMascarado?: string;
   criadoEm?: string;
 }
-
-// ---------- Requisições ----------
 
 export interface PerfilClienteRequest {
   nome: string;

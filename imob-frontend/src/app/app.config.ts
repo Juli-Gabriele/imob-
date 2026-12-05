@@ -1,5 +1,10 @@
 import { registerLocaleData } from '@angular/common';
-import { HttpInterceptorFn, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import {
+  HttpInterceptorFn,
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+} from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
 import {
   ApplicationConfig,
@@ -13,11 +18,19 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
-import { credentialsInterceptor, errorInterceptor, loadingInterceptor } from './core/http/interceptors';
+import {
+  credentialsInterceptor,
+  errorInterceptor,
+  loadingInterceptor,
+} from './core/http/interceptors';
 
 registerLocaleData(localePt);
 
-const interceptors: HttpInterceptorFn[] = [loadingInterceptor, credentialsInterceptor, errorInterceptor];
+const interceptors: HttpInterceptorFn[] = [
+  loadingInterceptor,
+  credentialsInterceptor,
+  errorInterceptor,
+];
 
 export const appConfig: ApplicationConfig = {
   providers: [

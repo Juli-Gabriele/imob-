@@ -15,10 +15,6 @@ interface LinkNavbar {
   exato?: boolean;
 }
 
-/**
- * Barra de navegação pública. Sem usuário: "Entrar" e "Cadastrar-se"; com usuário:
- * "Meu painel" e avatar. No celular os links viram um menu recolhível.
- */
 @Component({
   selector: 'app-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,

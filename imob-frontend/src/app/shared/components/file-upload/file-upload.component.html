@@ -11,7 +11,8 @@
     <label class="escolher" [attr.for]="inputId()">escolha no computador</label>
   </p>
   <p class="muted dica">
-    JPEG, PNG ou WebP, até {{ tamanhoMaxMb() }} MB cada. Restam {{ restantes() }} de {{ maxArquivos() }}.
+    JPEG, PNG ou WebP, até {{ tamanhoMaxMb() }} MB cada. Restam {{ restantes() }} de
+    {{ maxArquivos() }}.
   </p>
   <input
     class="sr-only"
@@ -44,11 +45,20 @@
         }
         <div class="acoes">
           @if (!a.capa) {
-            <button type="button" (click)="definirCapa(a.id)" [attr.aria-label]="'Usar como capa: ' + a.arquivo.name">
+            <button
+              type="button"
+              (click)="definirCapa(a.id)"
+              [attr.aria-label]="'Usar como capa: ' + a.arquivo.name"
+            >
               <lucide-icon [img]="icones.Star" [size]="16" aria-hidden="true" />
             </button>
           }
-          <button type="button" class="remover" (click)="remover(a.id)" [attr.aria-label]="'Remover ' + a.arquivo.name">
+          <button
+            type="button"
+            class="remover"
+            (click)="remover(a.id)"
+            [attr.aria-label]="'Remover ' + a.arquivo.name"
+          >
             <lucide-icon [img]="icones.Trash2" [size]="16" aria-hidden="true" />
           </button>
         </div>

@@ -28,9 +28,12 @@ export class FavoritarService {
       return;
     }
     const favorito = this.ids().has(imovel.id);
-    const acao = favorito ? this.cliente.desfavoritar(imovel.id) : this.cliente.favoritar(imovel.id);
+    const acao = favorito
+      ? this.cliente.desfavoritar(imovel.id)
+      : this.cliente.favoritar(imovel.id);
     acao.subscribe({
-      next: () => this.toast.sucesso(favorito ? 'Removido dos favoritos.' : 'Adicionado aos favoritos.'),
+      next: () =>
+        this.toast.sucesso(favorito ? 'Removido dos favoritos.' : 'Adicionado aos favoritos.'),
       error: (e: unknown) => this.toast.erro(mensagemDeErro(e)),
     });
   }

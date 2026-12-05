@@ -1,9 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
 
-/**
- * Contador de requisições em andamento. O `loadingInterceptor` incrementa e
- * decrementa; a barra de progresso global lê `carregando`.
- */
 @Injectable({ providedIn: 'root' })
 export class LoadingService {
   private readonly pendentes = signal(0);

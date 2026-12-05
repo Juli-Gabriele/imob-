@@ -7,7 +7,6 @@ export const BASE_AREA: Readonly<Record<Papel, string>> = {
   ADMIN: '/admin',
 };
 
-/** Link interno do recurso de uma notificação, dentro da área do usuário. */
 export function linkDoRecurso(
   papel: Papel | null,
   tipo?: string,
@@ -29,9 +28,13 @@ export function linkDoRecurso(
     case 'negociacao':
       return { link: `${base}/negociacoes` };
     case 'conversa':
-      return papel === 'CLIENTE' || papel === 'CORRETOR' ? { link: `${base}/mensagens`, query: id ? { conversa: id } : undefined } : null;
+      return papel === 'CLIENTE' || papel === 'CORRETOR'
+        ? { link: `${base}/mensagens`, query: id ? { conversa: id } : undefined }
+        : null;
     case 'imovel':
-      return { link: papel === 'PROPRIETARIO' || papel === 'ADMIN' ? `${base}/imoveis` : `/imoveis/${id}` };
+      return {
+        link: papel === 'PROPRIETARIO' || papel === 'ADMIN' ? `${base}/imoveis` : `/imoveis/${id}`,
+      };
     default:
       return null;
   }

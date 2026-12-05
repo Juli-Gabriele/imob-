@@ -18,7 +18,6 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { carga } from '../../shared/utils/carga';
 
-/** Painel do cliente: resumo, imóveis compatíveis e próximas visitas. */
 @Component({
   selector: 'app-cliente-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,15 +35,41 @@ import { carga } from '../../shared/utils/carga';
   ],
   template: `
     <div class="painel-pagina">
-      <app-page-header [titulo]="'Olá, ' + primeiroNome() + '!'" subtitulo="Veja o que combina com você e acompanhe seus próximos passos.">
+      <app-page-header
+        [titulo]="'Olá, ' + primeiroNome() + '!'"
+        subtitulo="Veja o que combina com você e acompanhe seus próximos passos."
+      >
         <a appButton routerLink="/imoveis">Buscar imóveis</a>
       </app-page-header>
 
       <div class="grid grid--4">
-        <app-stat-card rotulo="Favoritos" [valor]="favoritos.ids().size" [icone]="i.Heart" tom="perigo" detalhe="imóveis salvos" />
-        <app-stat-card rotulo="Visitas ativas" [valor]="visitasAtivas().length" [icone]="i.CalendarDays" detalhe="solicitadas ou confirmadas" />
-        <app-stat-card rotulo="Propostas" [valor]="propostasAndamento()" [icone]="i.FileText" tom="alerta" detalhe="em andamento" />
-        <app-stat-card rotulo="Compatíveis" [valor]="totalCompativeis()" [icone]="i.Sparkles" tom="sucesso" detalhe="com nota acima de 70" />
+        <app-stat-card
+          rotulo="Favoritos"
+          [valor]="favoritos.ids().size"
+          [icone]="i.Heart"
+          tom="perigo"
+          detalhe="imóveis salvos"
+        />
+        <app-stat-card
+          rotulo="Visitas ativas"
+          [valor]="visitasAtivas().length"
+          [icone]="i.CalendarDays"
+          detalhe="solicitadas ou confirmadas"
+        />
+        <app-stat-card
+          rotulo="Propostas"
+          [valor]="propostasAndamento()"
+          [icone]="i.FileText"
+          tom="alerta"
+          detalhe="em andamento"
+        />
+        <app-stat-card
+          rotulo="Compatíveis"
+          [valor]="totalCompativeis()"
+          [icone]="i.Sparkles"
+          tom="sucesso"
+          detalhe="com nota acima de 70"
+        />
       </div>
 
       <section class="stack">
@@ -59,15 +84,27 @@ import { carga } from '../../shared/utils/carga';
             }
           </div>
         } @else if (semPreferencias()) {
-          <app-empty-state titulo="Conte o que você procura" mensagem="Cadastre suas preferências para receber uma nota de compatibilidade em cada imóvel.">
+          <app-empty-state
+            titulo="Conte o que você procura"
+            mensagem="Cadastre suas preferências para receber uma nota de compatibilidade em cada imóvel."
+          >
             <a appButton routerLink="/cliente/preferencias">Cadastrar preferências</a>
           </app-empty-state>
         } @else {
           <div class="grid grid--3">
             @for (r of topRecomendacoes(); track r.imovel.id) {
-              <app-property-card [imovel]="r.imovel" [selo]="r.nota + '% compatível'" [favorito]="favoritos.ids().has(r.imovel.id)" (favoritar)="favoritos.alternar($event)" />
+              <app-property-card
+                [imovel]="r.imovel"
+                [selo]="r.nota + '% compatível'"
+                [favorito]="favoritos.ids().has(r.imovel.id)"
+                (favoritar)="favoritos.alternar($event)"
+              />
             } @empty {
-              <app-empty-state tipo="busca" titulo="Nenhum imóvel compatível ainda" mensagem="Tente ampliar a faixa de preço ou as regiões nas preferências." />
+              <app-empty-state
+                tipo="busca"
+                titulo="Nenhum imóvel compatível ainda"
+                mensagem="Tente ampliar a faixa de preço ou as regiões nas preferências."
+              />
             }
           </div>
         }
@@ -85,8 +122,8 @@ import { carga } from '../../shared/utils/carga';
             @for (v of visitasAtivas(); track v.id) {
               <li>
                 <span class="data">
-                  <strong>{{ (v.inicioConfirmado ?? v.inicioSolicitado) | dataHora: 'data' }}</strong>
-                  {{ (v.inicioConfirmado ?? v.inicioSolicitado) | dataHora: 'hora' }}
+                  <strong>{{ v.inicioConfirmado ?? v.inicioSolicitado | dataHora: 'data' }}</strong>
+                  {{ v.inicioConfirmado ?? v.inicioSolicitado | dataHora: 'hora' }}
                 </span>
                 <a class="link" [routerLink]="['/imoveis', v.imovelId]">{{ v.imovelTitulo }}</a>
                 <app-status-badge [status]="v.status" />
@@ -100,12 +137,38 @@ import { carga } from '../../shared/utils/carga';
     </div>
   `,
   styles: `
-    .titulo-secao { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-    .visitas { display: grid; margin: 0; padding: 0; list-style: none; }
-    .visitas li { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
-    .visitas li:last-child { border-bottom: none; }
-    .data { display: flex; flex-direction: column; font-size: var(--font-size-sm); color: var(--color-muted); }
-    .data strong { color: var(--color-navy); }
+    .titulo-secao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .visitas {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .visitas li {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .visitas li:last-child {
+      border-bottom: none;
+    }
+    .data {
+      display: flex;
+      flex-direction: column;
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+    }
+    .data strong {
+      color: var(--color-navy);
+    }
   `,
 })
 export class ClienteDashboardPage {
@@ -129,16 +192,27 @@ export class ClienteDashboardPage {
       }),
     ),
   );
-  protected readonly semPreferencias = computed(() => this.recomendacoes.valor()?.semPreferencias ?? false);
-  protected readonly topRecomendacoes = computed(() => (this.recomendacoes.valor()?.itens ?? []).slice(0, 3));
-  protected readonly totalCompativeis = computed(() => (this.recomendacoes.valor()?.itens ?? []).filter((r) => r.nota >= 70).length);
+  protected readonly semPreferencias = computed(
+    () => this.recomendacoes.valor()?.semPreferencias ?? false,
+  );
+  protected readonly topRecomendacoes = computed(() =>
+    (this.recomendacoes.valor()?.itens ?? []).slice(0, 3),
+  );
+  protected readonly totalCompativeis = computed(
+    () => (this.recomendacoes.valor()?.itens ?? []).filter((r) => r.nota >= 70).length,
+  );
 
   protected readonly visitas = carga(() => this.visitaService.listar({ size: 50 }));
   protected readonly visitasAtivas = computed(() =>
-    (this.visitas.valor()?.content ?? []).filter((v) => ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLICITADO'].includes(v.status)).slice(0, 5),
+    (this.visitas.valor()?.content ?? [])
+      .filter((v) => ['SOLICITADA', 'CONFIRMADA', 'REAGENDAMENTO_SOLICITADO'].includes(v.status))
+      .slice(0, 5),
   );
   private readonly propostas = carga(() => this.propostaService.listar({ size: 100 }));
   protected readonly propostasAndamento = computed(
-    () => (this.propostas.valor()?.content ?? []).filter((p) => ['ENVIADA', 'EM_ANALISE', 'SUSPENSA'].includes(p.status)).length,
+    () =>
+      (this.propostas.valor()?.content ?? []).filter((p) =>
+        ['ENVIADA', 'EM_ANALISE', 'SUSPENSA'].includes(p.status),
+      ).length,
   );
 }

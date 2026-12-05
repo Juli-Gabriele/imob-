@@ -5,7 +5,12 @@
     <div class="sombra" (click)="fecharGaveta()" aria-hidden="true"></div>
   }
 
-  <aside id="menu-lateral" class="lateral" [class.aberta]="gavetaAberta()" aria-label="Menu do painel">
+  <aside
+    id="menu-lateral"
+    class="lateral"
+    [class.aberta]="gavetaAberta()"
+    aria-label="Menu do painel"
+  >
     <div class="marca">
       <a routerLink="/" class="logo" aria-label="Imob+ — página inicial">
         @if (recolhida()) {
@@ -44,7 +49,11 @@
       [attr.aria-label]="recolhida() ? 'Expandir menu' : 'Recolher menu'"
       [attr.aria-expanded]="!recolhida()"
     >
-      <lucide-icon [img]="recolhida() ? icones.PanelLeftOpen : icones.PanelLeftClose" [size]="20" aria-hidden="true" />
+      <lucide-icon
+        [img]="recolhida() ? icones.PanelLeftOpen : icones.PanelLeftClose"
+        [size]="20"
+        aria-hidden="true"
+      />
     </button>
   </aside>
 
@@ -62,10 +71,16 @@
       </button>
 
       <div class="direita">
-        <a class="sino" [routerLink]="linkNotificacoes()" [attr.aria-label]="'Notificações: ' + naoLidas() + ' não lidas'">
+        <a
+          class="sino"
+          [routerLink]="linkNotificacoes()"
+          [attr.aria-label]="'Notificações: ' + naoLidas() + ' não lidas'"
+        >
           <lucide-icon [img]="icones.Bell" [size]="22" aria-hidden="true" />
           @if (naoLidas() > 0) {
-            <span class="contador" aria-hidden="true">{{ naoLidas() > 99 ? '99+' : naoLidas() }}</span>
+            <span class="contador" aria-hidden="true">{{
+              naoLidas() > 99 ? '99+' : naoLidas()
+            }}</span>
           }
         </a>
 
@@ -86,9 +101,18 @@
             <lucide-icon [img]="icones.ChevronDown" [size]="16" aria-hidden="true" />
           </button>
           @if (menuPerfilAberto()) {
-            <ul id="menu-perfil" class="menu-perfil" role="menu" (keydown.escape)="menuPerfilAberto.set(false)">
+            <ul
+              id="menu-perfil"
+              class="menu-perfil"
+              role="menu"
+              (keydown.escape)="menuPerfilAberto.set(false)"
+            >
               <li role="none">
-                <a role="menuitem" [routerLink]="linkPerfil()" (click)="menuPerfilAberto.set(false)">
+                <a
+                  role="menuitem"
+                  [routerLink]="linkPerfil()"
+                  (click)="menuPerfilAberto.set(false)"
+                >
                   <lucide-icon [img]="icones.UserRound" [size]="16" aria-hidden="true" /> Meu perfil
                 </a>
               </li>

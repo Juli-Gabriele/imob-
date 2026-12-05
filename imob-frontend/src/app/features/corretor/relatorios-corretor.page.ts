@@ -8,11 +8,16 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { carga } from '../../shared/utils/carga';
 
-/** Indicadores do corretor: visitas, propostas e negociações por situação. */
 @Component({
   selector: 'app-relatorios-corretor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BarChartComponent, EmptyStateComponent, PageHeaderComponent, SkeletonComponent, StatCardComponent],
+  imports: [
+    BarChartComponent,
+    EmptyStateComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+  ],
   template: `
     <div class="painel-pagina">
       <app-page-header titulo="Relatórios" subtitulo="Seu desempenho no atendimento." />
@@ -23,16 +28,36 @@ import { carga } from '../../shared/utils/carga';
       } @else {
         <div class="grid grid--4">
           <app-stat-card rotulo="Clientes ativos" [valor]="numero('atendimentosAtivos')" />
-          <app-stat-card rotulo="Visitas concluídas" [valor]="contar('visitas', 'CONCLUIDA')" tom="sucesso" />
-          <app-stat-card rotulo="Propostas aceitas" [valor]="contar('propostas', 'ACEITA')" tom="navy" />
-          <app-stat-card rotulo="Negócios fechados" [valor]="contar('negociacoes', 'CONCLUIDA')" tom="alerta" />
+          <app-stat-card
+            rotulo="Visitas concluídas"
+            [valor]="contar('visitas', 'CONCLUIDA')"
+            tom="sucesso"
+          />
+          <app-stat-card
+            rotulo="Propostas aceitas"
+            [valor]="contar('propostas', 'ACEITA')"
+            tom="navy"
+          />
+          <app-stat-card
+            rotulo="Negócios fechados"
+            [valor]="contar('negociacoes', 'CONCLUIDA')"
+            tom="alerta"
+          />
         </div>
         <div class="grid grid--3">
-          <div class="card"><app-bar-chart titulo="Visitas por situação" [dados]="mapa('visitas')" /></div>
-          <div class="card"><app-bar-chart titulo="Propostas por situação" [dados]="mapa('propostas')" /></div>
-          <div class="card"><app-bar-chart titulo="Negociações por situação" [dados]="mapa('negociacoes')" /></div>
+          <div class="card">
+            <app-bar-chart titulo="Visitas por situação" [dados]="mapa('visitas')" />
+          </div>
+          <div class="card">
+            <app-bar-chart titulo="Propostas por situação" [dados]="mapa('propostas')" />
+          </div>
+          <div class="card">
+            <app-bar-chart titulo="Negociações por situação" [dados]="mapa('negociacoes')" />
+          </div>
         </div>
-        <p class="muted">Conversão de visitas em propostas: <strong>{{ conversao() }}%</strong></p>
+        <p class="muted">
+          Conversão de visitas em propostas: <strong>{{ conversao() }}%</strong>
+        </p>
       }
     </div>
   `,

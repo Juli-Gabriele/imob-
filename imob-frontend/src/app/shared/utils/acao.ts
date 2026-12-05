@@ -4,10 +4,7 @@ import { Observable } from 'rxjs';
 import { mensagemDeErro } from '../../core/http/erros';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 
-/**
- * Executa uma ação da API no padrão das telas: liga `salvando` enquanto espera,
- * mostra a mensagem de sucesso ou o erro devolvido pelo backend.
- */
+/** Liga `salvando` enquanto espera e mostra a mensagem de sucesso ou o erro do backend. */
 export function executarAcao<T>(
   acao: Observable<T>,
   toast: NotificationToastService,

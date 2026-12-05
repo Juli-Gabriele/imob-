@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ImagePlus, LucideAngularModule, Star, Trash2 } from 'lucide-angular';
 
 export interface ArquivoSelecionado {
@@ -8,10 +17,7 @@ export interface ArquivoSelecionado {
   capa: boolean;
 }
 
-/**
- * Upload múltiplo de imagens com pré-visualização, remoção e escolha da capa.
- * A validação aqui é só conveniência: o backend confere o tipo pelo conteúdo.
- */
+/** A validação aqui é só conveniência: o backend confere o tipo pelo conteúdo. */
 @Component({
   selector: 'app-file-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,13 +38,17 @@ export class FileUploadComponent {
   protected readonly erros = signal<string[]>([]);
   protected readonly arrastando = signal(false);
   protected readonly icones = { ImagePlus, Star, Trash2 };
-  protected readonly restantes = computed(() => this.maxArquivos() - this.jaExistentes() - this.arquivos().length);
+  protected readonly restantes = computed(
+    () => this.maxArquivos() - this.jaExistentes() - this.arquivos().length,
+  );
   protected readonly accept = computed(() => this.aceitos().join(','));
 
   private proximoId = 1;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.arquivos().forEach((a) => URL.revokeObjectURL(a.previewUrl)));
+    inject(DestroyRef).onDestroy(() =>
+      this.arquivos().forEach((a) => URL.revokeObjectURL(a.previewUrl)),
+    );
   }
 
   protected aoSelecionar(evento: Event): void {
@@ -91,7 +101,12 @@ export class FileUploadComponent {
         erros.push(`${arquivo.name}: passa de ${this.tamanhoMaxMb()} MB.`);
         continue;
       }
-      aceitos.push({ id: this.proximoId++, arquivo, previewUrl: URL.createObjectURL(arquivo), capa: false });
+      aceitos.push({
+        id: this.proximoId++,
+        arquivo,
+        previewUrl: URL.createObjectURL(arquivo),
+        capa: false,
+      });
     }
     this.erros.set(erros);
     const lista = [...this.arquivos(), ...aceitos];

@@ -4,7 +4,7 @@ import { Observable, shareReplay } from 'rxjs';
 import { Bairro, Cidade, ItemCatalogo, Page } from '../../shared/models';
 import { ApiClient } from '../http/api.client';
 
-/** Catálogo público (seção 11.3). Tipos e características ficam em cache na sessão. */
+/** Tipos e características ficam em cache na sessão. */
 @Injectable({ providedIn: 'root' })
 export class CatalogoService {
   private readonly api = inject(ApiClient);

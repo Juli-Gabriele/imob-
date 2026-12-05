@@ -9,7 +9,6 @@ export interface Toast {
   mensagem: string;
 }
 
-/** Fila de mensagens rápidas (toasts) exibidas pelo `app-toast`, com `aria-live`. */
 @Injectable({ providedIn: 'root' })
 export class NotificationToastService {
   private proximoId = 1;

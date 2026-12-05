@@ -18,7 +18,6 @@ import {
 } from '../../shared/models';
 import { ApiClient } from '../http/api.client';
 
-/** Conta do usuário logado (seção 11.2). */
 @Injectable({ providedIn: 'root' })
 export class ContaService {
   private readonly api = inject(ApiClient);
@@ -45,13 +44,15 @@ interface LeadRequest {
   observacoes?: string;
 }
 
-/** Clientes atendidos e indicadores do corretor (seção 11.6). */
 @Injectable({ providedIn: 'root' })
 export class CorretorService {
   private readonly api = inject(ApiClient);
 
   clientes(pagina: { page?: number; size?: number } = {}): Observable<Page<ClienteAtendido>> {
-    return this.api.get<Page<ClienteAtendido>>('/brokers/me/clients', { page: pagina.page ?? 0, size: pagina.size ?? 20 });
+    return this.api.get<Page<ClienteAtendido>>('/brokers/me/clients', {
+      page: pagina.page ?? 0,
+      size: pagina.size ?? 20,
+    });
   }
 
   cadastrarLead(req: LeadRequest): Observable<ClienteAtendido> {
@@ -62,11 +63,16 @@ export class CorretorService {
     return this.api.get<ClienteAtendido>(`/brokers/me/clients/${id}`);
   }
 
-  atendimentos(filtro: { semCorretor?: boolean; page?: number; size?: number } = {}): Observable<Page<Atendimento>> {
+  atendimentos(
+    filtro: { semCorretor?: boolean; page?: number; size?: number } = {},
+  ): Observable<Page<Atendimento>> {
     return this.api.get<Page<Atendimento>>('/attendances', { size: 50, ...filtro });
   }
 
-  atualizarAtendimento(id: number, req: { observacoes?: string; encerrar?: boolean }): Observable<Atendimento> {
+  atualizarAtendimento(
+    id: number,
+    req: { observacoes?: string; encerrar?: boolean },
+  ): Observable<Atendimento> {
     return this.api.patch<Atendimento>(`/attendances/${id}`, req);
   }
 
@@ -86,14 +92,22 @@ export interface RegistroAuditoria {
   data: string;
 }
 
-export type TipoRelatorio = 'properties' | 'clients' | 'visits' | 'proposals' | 'negotiations' | 'brokers';
+export type TipoRelatorio =
+  'properties' | 'clients' | 'visits' | 'proposals' | 'negotiations' | 'brokers';
 
-/** Administração (seção 11.11). */
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly api = inject(ApiClient);
 
-  usuarios(filtro: { papel?: Papel; status?: StatusConta; email?: string; page?: number; size?: number } = {}): Observable<Page<UsuarioResumo>> {
+  usuarios(
+    filtro: {
+      papel?: Papel;
+      status?: StatusConta;
+      email?: string;
+      page?: number;
+      size?: number;
+    } = {},
+  ): Observable<Page<UsuarioResumo>> {
     return this.api.get<Page<UsuarioResumo>>('/admin/users', { size: 20, ...filtro });
   }
 
@@ -127,7 +141,11 @@ export class AdminService {
     return this.api.get<ItemCatalogo[]>('/admin/features');
   }
 
-  salvarCaracteristica(item: { id?: number; nome: string; ativo: boolean }): Observable<ItemCatalogo> {
+  salvarCaracteristica(item: {
+    id?: number;
+    nome: string;
+    ativo: boolean;
+  }): Observable<ItemCatalogo> {
     return item.id
       ? this.api.patch<ItemCatalogo>(`/admin/features/${item.id}`, item)
       : this.api.post<ItemCatalogo>('/admin/features', item);
@@ -137,7 +155,16 @@ export class AdminService {
     return this.api.get<Record<string, unknown>>(`/admin/reports/${tipo}`, { inicio, fim });
   }
 
-  auditoria(filtro: { entidade?: string; acao?: string; inicio?: string; fim?: string; page?: number; size?: number } = {}): Observable<Page<RegistroAuditoria>> {
+  auditoria(
+    filtro: {
+      entidade?: string;
+      acao?: string;
+      inicio?: string;
+      fim?: string;
+      page?: number;
+      size?: number;
+    } = {},
+  ): Observable<Page<RegistroAuditoria>> {
     return this.api.get<Page<RegistroAuditoria>>('/admin/audit', { size: 20, ...filtro });
   }
 }

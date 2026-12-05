@@ -3,11 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type VarianteBotao = 'primario' | 'secundario' | 'contorno' | 'fantasma' | 'perigo';
 export type TamanhoBotao = 'sm' | 'md' | 'lg';
 
-/**
- * Botão do design system, aplicado sobre o elemento nativo para manter a
- * acessibilidade: `<button appButton variante="primario" [carregando]="enviando()">`.
- * Durante o carregamento o botão fica desabilitado e mostra um indicador.
- */
+/** Aplicado sobre o `<button>` nativo para manter a acessibilidade. */
 @Component({
   selector: 'button[appButton], a[appButton]',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,23 +36,68 @@ export type TamanhoBotao = 'sm' | 'md' | 'lg';
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
-      transition: background var(--transition), color var(--transition), border-color var(--transition);
+      transition:
+        background var(--transition),
+        color var(--transition),
+        border-color var(--transition);
     }
-    :host(:hover) { text-decoration: none; }
-    :host([disabled]), :host([aria-disabled='true']) { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
-    :host(.sm) { min-height: 36px; padding: 0 var(--space-3); }
-    :host(.lg) { min-height: 52px; padding: 0 var(--space-6); font-size: var(--font-size-md); }
-    :host(.bloco) { width: 100%; }
-    :host(.primario) { background: var(--color-primary); color: var(--color-on-dark); }
-    :host(.primario:hover) { background: var(--color-primary-hover); }
-    :host(.secundario) { background: var(--color-light); color: var(--color-primary); }
-    :host(.secundario:hover) { background: var(--color-primary-soft); }
-    :host(.contorno) { background: transparent; border-color: var(--color-primary); color: var(--color-primary); }
-    :host(.contorno:hover) { background: var(--color-light); }
-    :host(.fantasma) { background: transparent; color: var(--color-text); }
-    :host(.fantasma:hover) { background: var(--color-surface); }
-    :host(.perigo) { background: var(--color-danger); color: var(--color-on-dark); }
-    :host(.perigo:hover) { background: #b91c1c; }
+    :host(:hover) {
+      text-decoration: none;
+    }
+    :host([disabled]),
+    :host([aria-disabled='true']) {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    :host(.sm) {
+      min-height: 36px;
+      padding: 0 var(--space-3);
+    }
+    :host(.lg) {
+      min-height: 52px;
+      padding: 0 var(--space-6);
+      font-size: var(--font-size-md);
+    }
+    :host(.bloco) {
+      width: 100%;
+    }
+    :host(.primario) {
+      background: var(--color-primary);
+      color: var(--color-on-dark);
+    }
+    :host(.primario:hover) {
+      background: var(--color-primary-hover);
+    }
+    :host(.secundario) {
+      background: var(--color-light);
+      color: var(--color-primary);
+    }
+    :host(.secundario:hover) {
+      background: var(--color-primary-soft);
+    }
+    :host(.contorno) {
+      background: transparent;
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    :host(.contorno:hover) {
+      background: var(--color-light);
+    }
+    :host(.fantasma) {
+      background: transparent;
+      color: var(--color-text);
+    }
+    :host(.fantasma:hover) {
+      background: var(--color-surface);
+    }
+    :host(.perigo) {
+      background: var(--color-danger);
+      color: var(--color-on-dark);
+    }
+    :host(.perigo:hover) {
+      background: #b91c1c;
+    }
     .spinner {
       width: 16px;
       height: 16px;
@@ -65,7 +106,11 @@ export type TamanhoBotao = 'sm' | 'md' | 'lg';
       border-radius: 50%;
       animation: girar 0.7s linear infinite;
     }
-    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes girar {
+      to {
+        transform: rotate(360deg);
+      }
+    }
   `,
 })
 export class ButtonComponent {

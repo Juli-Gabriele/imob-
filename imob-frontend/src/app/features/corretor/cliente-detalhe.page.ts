@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule, MessageSquare } from 'lucide-angular';
@@ -21,7 +30,6 @@ import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { StatusLabelPipe } from '../../shared/pipes/status-label.pipe';
 import { carga } from '../../shared/utils/carga';
 
-/** Ficha do cliente para o corretor: contato, preferências, recomendações e histórico. */
 @Component({
   selector: 'app-cliente-detalhe-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +56,11 @@ import { carga } from '../../shared/utils/carga';
           <a appButton variante="contorno" routerLink="/corretor/clientes">Voltar</a>
         </app-empty-state>
       } @else if (cliente.valor(); as c) {
-        <app-page-header [titulo]="c.nome" [subtitulo]="c.email" [migalhas]="[{ label: 'Clientes', link: '/corretor/clientes' }, { label: c.nome }]">
+        <app-page-header
+          [titulo]="c.nome"
+          [subtitulo]="c.email"
+          [migalhas]="[{ label: 'Clientes', link: '/corretor/clientes' }, { label: c.nome }]"
+        >
           <button appButton type="button" [carregando]="abrindoConversa()" (click)="conversar()">
             <lucide-icon [img]="iconeMsg" [size]="18" aria-hidden="true" /> Enviar mensagem
           </button>
@@ -58,16 +70,47 @@ import { carga } from '../../shared/utils/carga';
           <section class="card stack">
             <h2 class="secao-titulo">Contato</h2>
             <dl class="dl-grid">
-              <div><dt>E-mail</dt><dd>{{ c.email }}</dd></div>
-              <div><dt>Telefone</dt><dd>{{ c.telefone ?? '—' }}</dd></div>
-              <div><dt>CPF</dt><dd>{{ c.cpf ? 'Cadastrado' : 'Não informado' }}</dd></div>
-              <div><dt>Conta</dt><dd><app-status-badge [status]="c.contaAtiva ? 'ATIVA' : 'PENDENTE_ATIVACAO'" /></dd></div>
+              <div>
+                <dt>E-mail</dt>
+                <dd>{{ c.email }}</dd>
+              </div>
+              <div>
+                <dt>Telefone</dt>
+                <dd>{{ c.telefone ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>CPF</dt>
+                <dd>{{ c.cpf ? 'Cadastrado' : 'Não informado' }}</dd>
+              </div>
+              <div>
+                <dt>Conta</dt>
+                <dd>
+                  <app-status-badge [status]="c.contaAtiva ? 'ATIVA' : 'PENDENTE_ATIVACAO'" />
+                </dd>
+              </div>
             </dl>
             @if (atendimento(); as a) {
-              <label class="rotulo" for="cl-obs">Anotações do atendimento ({{ a.origem | statusLabel }}, desde {{ a.inicio | dataHora: 'data' }})</label>
-              <textarea id="cl-obs" class="textarea" rows="4" [formControl]="observacoes"></textarea>
+              <label class="rotulo" for="cl-obs"
+                >Anotações do atendimento ({{ a.origem | statusLabel }}, desde
+                {{ a.inicio | dataHora: 'data' }})</label
+              >
+              <textarea
+                id="cl-obs"
+                class="textarea"
+                rows="4"
+                [formControl]="observacoes"
+              ></textarea>
               <div class="row">
-                <button appButton type="button" tamanho="sm" variante="secundario" [carregando]="salvandoObs()" (click)="salvarObservacoes(a.id)">Salvar anotações</button>
+                <button
+                  appButton
+                  type="button"
+                  tamanho="sm"
+                  variante="secundario"
+                  [carregando]="salvandoObs()"
+                  (click)="salvarObservacoes(a.id)"
+                >
+                  Salvar anotações
+                </button>
               </div>
             }
           </section>
@@ -78,17 +121,38 @@ import { carga } from '../../shared/utils/carga';
               <app-skeleton variante="texto" [linhas]="4" />
             } @else if (preferencias.valor(); as p) {
               <dl class="dl-grid">
-                <div><dt>Busca</dt><dd>{{ p.finalidade | statusLabel }}</dd></div>
-                <div><dt>Cidades</dt><dd>{{ nomes(p.cidades) }}</dd></div>
-                <div><dt>Bairros</dt><dd>{{ nomes(p.bairros) }}</dd></div>
-                <div><dt>Tipos</dt><dd>{{ nomes(p.tipos) }}</dd></div>
+                <div>
+                  <dt>Busca</dt>
+                  <dd>{{ p.finalidade | statusLabel }}</dd>
+                </div>
+                <div>
+                  <dt>Cidades</dt>
+                  <dd>{{ nomes(p.cidades) }}</dd>
+                </div>
+                <div>
+                  <dt>Bairros</dt>
+                  <dd>{{ nomes(p.bairros) }}</dd>
+                </div>
+                <div>
+                  <dt>Tipos</dt>
+                  <dd>{{ nomes(p.tipos) }}</dd>
+                </div>
                 @if (p.precoCompraMax) {
-                  <div><dt>Compra até</dt><dd>{{ p.precoCompraMax | moedaBrl: true }}</dd></div>
+                  <div>
+                    <dt>Compra até</dt>
+                    <dd>{{ p.precoCompraMax | moedaBrl: true }}</dd>
+                  </div>
                 }
                 @if (p.precoAluguelMax) {
-                  <div><dt>Aluguel até</dt><dd>{{ p.precoAluguelMax | moedaBrl: true }}</dd></div>
+                  <div>
+                    <dt>Aluguel até</dt>
+                    <dd>{{ p.precoAluguelMax | moedaBrl: true }}</dd>
+                  </div>
                 }
-                <div><dt>Quartos</dt><dd>{{ p.quartosMin ?? 0 }}{{ p.quartosMax ? ' a ' + p.quartosMax : '+' }}</dd></div>
+                <div>
+                  <dt>Quartos</dt>
+                  <dd>{{ p.quartosMin ?? 0 }}{{ p.quartosMax ? ' a ' + p.quartosMax : '+' }}</dd>
+                </div>
               </dl>
             } @else {
               <p class="muted">O cliente ainda não cadastrou preferências.</p>
@@ -101,7 +165,11 @@ import { carga } from '../../shared/utils/carga';
             <h2 class="secao-titulo">Imóveis para sugerir</h2>
             <div class="grid grid--3">
               @for (r of recomendacoes.valor(); track r.imovel.id) {
-                <app-property-card [imovel]="r.imovel" [selo]="r.nota + '% compatível'" [mostrarFavoritar]="false" />
+                <app-property-card
+                  [imovel]="r.imovel"
+                  [selo]="r.nota + '% compatível'"
+                  [mostrarFavoritar]="false"
+                />
               }
             </div>
           </section>
@@ -113,7 +181,10 @@ import { carga } from '../../shared/utils/carga';
             <ul class="lista">
               @for (v of visitasDoCliente(); track v.id) {
                 <li>
-                  <span>{{ v.imovelTitulo }} · {{ (v.inicioConfirmado ?? v.inicioSolicitado) | dataHora: 'dataHora' }}</span>
+                  <span
+                    >{{ v.imovelTitulo }} ·
+                    {{ v.inicioConfirmado ?? v.inicioSolicitado | dataHora: 'dataHora' }}</span
+                  >
                   <app-status-badge [status]="v.status" />
                 </li>
               } @empty {
@@ -139,12 +210,37 @@ import { carga } from '../../shared/utils/carga';
     </div>
   `,
   styles: `
-    .duas { display: grid; gap: var(--space-4); }
-    @media (min-width: 1024px) { .duas { grid-template-columns: 1fr 1fr; } }
-    .rotulo { font-size: var(--font-size-sm); font-weight: 600; }
-    .lista { display: grid; margin: 0; padding: 0; list-style: none; }
-    .lista li { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); font-size: var(--font-size-sm); }
-    .lista li:last-child { border-bottom: none; }
+    .duas {
+      display: grid;
+      gap: var(--space-4);
+    }
+    @media (min-width: 1024px) {
+      .duas {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .rotulo {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+    }
+    .lista {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lista li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: var(--font-size-sm);
+    }
+    .lista li:last-child {
+      border-bottom: none;
+    }
   `,
 })
 export class ClienteDetalhePage {
@@ -160,7 +256,10 @@ export class ClienteDetalhePage {
 
   protected readonly iconeMsg = MessageSquare;
   private readonly clienteId = computed(() => Number(this.id()));
-  protected readonly cliente = carga((id: number) => this.corretor.cliente(id), () => this.clienteId());
+  protected readonly cliente = carga(
+    (id: number) => this.corretor.cliente(id),
+    () => this.clienteId(),
+  );
   protected readonly preferencias = carga(
     (id: number) => this.clienteService.preferenciasDoCliente(id).pipe(catchError(() => of(null))),
     () => this.clienteId(),
@@ -174,11 +273,19 @@ export class ClienteDetalhePage {
     () => this.clienteId(),
   );
   private readonly atendimentos = carga(() => this.corretor.atendimentos({ size: 100 }));
-  protected readonly atendimento = computed(() => this.atendimentos.valor()?.content.find((a) => a.clienteId === this.clienteId() && a.status === 'ATIVO'));
+  protected readonly atendimento = computed(() =>
+    this.atendimentos
+      .valor()
+      ?.content.find((a) => a.clienteId === this.clienteId() && a.status === 'ATIVO'),
+  );
   private readonly visitas = carga(() => this.visitaService.listar({ size: 100 }));
   private readonly propostas = carga(() => this.propostaService.listar({ size: 100 }));
-  protected readonly visitasDoCliente = computed(() => (this.visitas.valor()?.content ?? []).filter((v) => v.clienteId === this.clienteId()));
-  protected readonly propostasDoCliente = computed(() => (this.propostas.valor()?.content ?? []).filter((p) => p.clienteId === this.clienteId()));
+  protected readonly visitasDoCliente = computed(() =>
+    (this.visitas.valor()?.content ?? []).filter((v) => v.clienteId === this.clienteId()),
+  );
+  protected readonly propostasDoCliente = computed(() =>
+    (this.propostas.valor()?.content ?? []).filter((p) => p.clienteId === this.clienteId()),
+  );
 
   protected readonly observacoes = new FormControl('', { nonNullable: true });
   protected readonly salvandoObs = signal(false);

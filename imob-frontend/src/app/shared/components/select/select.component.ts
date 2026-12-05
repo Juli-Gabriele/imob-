@@ -3,16 +3,13 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { Opcao } from '../../models';
 
-/**
- * Select nativo estilizado, compatível com Reactive Forms. Os valores das opções
- * podem ser número ou texto; a opção vazia representa `null`.
- *
- * `<app-select inputId="tipo" [opcoes]="tipos" placeholder="Todos" formControlName="tipoId" />`
- */
+/** A opção vazia representa `null`. */
 @Component({
   selector: 'app-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true },
+  ],
   template: `
     <select
       class="native-select"
@@ -33,7 +30,9 @@ import { Opcao } from '../../models';
     </select>
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
     select {
       appearance: none;
       padding-right: var(--space-6);
@@ -44,7 +43,9 @@ import { Opcao } from '../../models';
     }
   `,
 })
-export class SelectComponent<T extends string | number = string | number> implements ControlValueAccessor {
+export class SelectComponent<
+  T extends string | number = string | number,
+> implements ControlValueAccessor {
   readonly opcoes = input<Opcao<T>[]>([]);
   readonly inputId = input.required<string>();
   /** Texto da opção vazia. Use `null` para não exibir a opção vazia. */

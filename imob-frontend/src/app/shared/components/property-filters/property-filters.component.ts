@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
@@ -6,11 +14,6 @@ import { Bairro, Cidade, Finalidade, FiltroImoveis, ItemCatalogo, Opcao } from '
 import { ButtonComponent } from '../button/button.component';
 import { SelectComponent } from '../select/select.component';
 
-/**
- * Filtros da listagem de imóveis. Componente de apresentação: recebe os valores
- * atuais (vindos da URL) e o catálogo, e emite os filtros aplicados.
- * Quando a cidade muda, emite `cidadeMudou` para quem usa carregar os bairros.
- */
 @Component({
   selector: 'app-property-filters',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +53,10 @@ export class PropertyFiltersComponent {
     { value: 'VENDA', label: 'Comprar' },
     { value: 'ALUGUEL', label: 'Alugar' },
   ];
-  protected readonly opcoesMinimo: Opcao<number>[] = [1, 2, 3, 4].map((n) => ({ value: n, label: `${n}+` }));
+  protected readonly opcoesMinimo: Opcao<number>[] = [1, 2, 3, 4].map((n) => ({
+    value: n,
+    label: `${n}+`,
+  }));
   protected readonly opcoesCidades = computed<Opcao<number>[]>(() =>
     this.cidades().map((c) => ({ value: c.id, label: `${c.nome} - ${c.uf}` })),
   );
@@ -94,7 +100,9 @@ export class PropertyFiltersComponent {
 
   protected alternarCaracteristica(id: number, marcada: boolean): void {
     const atuais = this.form.controls.caracteristicas.value;
-    this.form.controls.caracteristicas.setValue(marcada ? [...atuais, id] : atuais.filter((c) => c !== id));
+    this.form.controls.caracteristicas.setValue(
+      marcada ? [...atuais, id] : atuais.filter((c) => c !== id),
+    );
   }
 
   protected enviar(): void {

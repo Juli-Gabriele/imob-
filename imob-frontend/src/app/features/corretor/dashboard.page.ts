@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Building2, CalendarClock, ClipboardCheck, LucideAngularModule, Users } from 'lucide-angular';
+import {
+  Building2,
+  CalendarClock,
+  ClipboardCheck,
+  LucideAngularModule,
+  Users,
+} from 'lucide-angular';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CorretorService } from '../../core/services/gestao.service';
@@ -23,22 +29,54 @@ interface IndicadoresCorretor {
   negociacoes: Record<string, number>;
 }
 
-/** Painel do corretor: agenda, pendências e indicadores do atendimento. */
 @Component({
   selector: 'app-corretor-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideAngularModule, ButtonComponent, PageHeaderComponent, SkeletonComponent, StatCardComponent, StatusBadgeComponent, DataHoraPipe, MoedaBrlPipe],
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    ButtonComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    StatusBadgeComponent,
+    DataHoraPipe,
+    MoedaBrlPipe,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header [titulo]="'Olá, ' + primeiroNome() + '!'" subtitulo="Suas pendências e a agenda dos próximos dias.">
+      <app-page-header
+        [titulo]="'Olá, ' + primeiroNome() + '!'"
+        subtitulo="Suas pendências e a agenda dos próximos dias."
+      >
         <a appButton routerLink="/corretor/clientes">Meus clientes</a>
       </app-page-header>
 
       <div class="grid grid--4">
-        <app-stat-card rotulo="Clientes ativos" [valor]="ind()?.atendimentosAtivos ?? '—'" [icone]="i.Users" />
-        <app-stat-card rotulo="Imóveis sob sua responsabilidade" [valor]="ind()?.imoveisResponsavel ?? '—'" [icone]="i.Building2" tom="navy" />
-        <app-stat-card rotulo="Visitas a confirmar" [valor]="solicitadas().length" [icone]="i.CalendarClock" tom="alerta" />
-        <app-stat-card rotulo="Resultados pendentes" [valor]="ind()?.visitasPendentesDeResultado ?? '—'" [icone]="i.ClipboardCheck" tom="perigo" detalhe="visitas já realizadas" />
+        <app-stat-card
+          rotulo="Clientes ativos"
+          [valor]="ind()?.atendimentosAtivos ?? '—'"
+          [icone]="i.Users"
+        />
+        <app-stat-card
+          rotulo="Imóveis sob sua responsabilidade"
+          [valor]="ind()?.imoveisResponsavel ?? '—'"
+          [icone]="i.Building2"
+          tom="navy"
+        />
+        <app-stat-card
+          rotulo="Visitas a confirmar"
+          [valor]="solicitadas().length"
+          [icone]="i.CalendarClock"
+          tom="alerta"
+        />
+        <app-stat-card
+          rotulo="Resultados pendentes"
+          [valor]="ind()?.visitasPendentesDeResultado ?? '—'"
+          [icone]="i.ClipboardCheck"
+          tom="perigo"
+          detalhe="visitas já realizadas"
+        />
       </div>
 
       <div class="duas">
@@ -79,7 +117,9 @@ interface IndicadoresCorretor {
                 <app-status-badge [status]="v.status" />
                 <span class="texto">
                   <strong>Visita de {{ v.clienteNome }}</strong>
-                  <span class="muted">{{ v.imovelTitulo }} · {{ v.inicioSolicitado | dataHora: 'dataHora' }}</span>
+                  <span class="muted"
+                    >{{ v.imovelTitulo }} · {{ v.inicioSolicitado | dataHora: 'dataHora' }}</span
+                  >
                 </span>
                 <a appButton tamanho="sm" variante="contorno" routerLink="/corretor/agenda">Ver</a>
               </li>
@@ -91,7 +131,9 @@ interface IndicadoresCorretor {
                   <strong>Proposta de {{ p.valor | moedaBrl }}</strong>
                   <span class="muted">{{ p.clienteNome }} · {{ p.imovelTitulo }}</span>
                 </span>
-                <a appButton tamanho="sm" variante="contorno" routerLink="/corretor/propostas">Encaminhar</a>
+                <a appButton tamanho="sm" variante="contorno" routerLink="/corretor/propostas"
+                  >Encaminhar</a
+                >
               </li>
             }
             @if (!solicitadas().length && !paraEncaminhar().length) {
@@ -103,16 +145,56 @@ interface IndicadoresCorretor {
     </div>
   `,
   styles: `
-    .titulo-secao { display: flex; justify-content: space-between; align-items: center; }
-    .duas { display: grid; gap: var(--space-4); }
-    @media (min-width: 1024px) { .duas { grid-template-columns: 1fr 1fr; } }
-    .lista { display: grid; margin: 0; padding: 0; list-style: none; }
-    .lista li { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
-    .lista li:last-child { border-bottom: none; }
-    .quando { display: flex; flex-direction: column; width: 96px; flex-shrink: 0; font-size: var(--font-size-sm); color: var(--color-muted); }
-    .quando strong { color: var(--color-navy); }
-    .texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .texto .muted { font-size: var(--font-size-sm); }
+    .titulo-secao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .duas {
+      display: grid;
+      gap: var(--space-4);
+    }
+    @media (min-width: 1024px) {
+      .duas {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .lista {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lista li {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .lista li:last-child {
+      border-bottom: none;
+    }
+    .quando {
+      display: flex;
+      flex-direction: column;
+      width: 96px;
+      flex-shrink: 0;
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+    }
+    .quando strong {
+      color: var(--color-navy);
+    }
+    .texto {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .texto .muted {
+      font-size: var(--font-size-sm);
+    }
   `,
 })
 export class CorretorDashboardPage {
@@ -124,7 +206,9 @@ export class CorretorDashboardPage {
   protected readonly i = { Building2, CalendarClock, ClipboardCheck, Users };
   protected readonly primeiroNome = computed(() => this.auth.nomeExibicao().split(' ')[0]);
   private readonly indicadores = carga(() => this.corretor.indicadores());
-  protected readonly ind = computed(() => this.indicadores.valor() as IndicadoresCorretor | undefined);
+  protected readonly ind = computed(
+    () => this.indicadores.valor() as IndicadoresCorretor | undefined,
+  );
   protected readonly visitas = carga(() => this.visitaService.listar({ size: 100 }));
   private readonly propostas = carga(() => this.propostaService.listar({ size: 100 }));
 
@@ -135,7 +219,13 @@ export class CorretorDashboardPage {
       .slice(0, 6),
   );
   protected readonly solicitadas = computed(() =>
-    (this.visitas.valor()?.content ?? []).filter((v) => v.status === 'SOLICITADA' || (v.status === 'REAGENDAMENTO_SOLICITADO' && v.reagendamentoPor === v.clienteId)),
+    (this.visitas.valor()?.content ?? []).filter(
+      (v) =>
+        v.status === 'SOLICITADA' ||
+        (v.status === 'REAGENDAMENTO_SOLICITADO' && v.reagendamentoPor === v.clienteId),
+    ),
   );
-  protected readonly paraEncaminhar = computed(() => (this.propostas.valor()?.content ?? []).filter((p) => p.status === 'ENVIADA'));
+  protected readonly paraEncaminhar = computed(() =>
+    (this.propostas.valor()?.content ?? []).filter((p) => p.status === 'ENVIADA'),
+  );
 }

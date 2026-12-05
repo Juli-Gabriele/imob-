@@ -6,21 +6,22 @@ import { ContatoWhatsapp, Papel } from '../../shared/models';
 import { mensagemDeErro } from '../http/erros';
 import { NotificationToastService } from './notification-toast.service';
 
-const ROTULOS: Partial<Record<Papel, string>> = { CORRETOR: 'corretor', CLIENTE: 'cliente', PROPRIETARIO: 'proprietário' };
+const ROTULOS: Partial<Record<Papel, string>> = {
+  CORRETOR: 'corretor',
+  CLIENTE: 'cliente',
+  PROPRIETARIO: 'proprietário',
+};
 
-/**
- * Abre a conversa externa no WhatsApp com o contato que o backend devolve a partir das relações
- * gravadas (negociação ou imóvel). O link wa.me vem pronto da API: o front nunca o monta com
- * dados digitados, e sem telefone válido não há link, só a mensagem explicando o motivo.
- * O wa.me abre o aplicativo no celular e oferece o WhatsApp Web no computador.
- */
+/** O link wa.me vem pronto da API: o front nunca o monta com dados digitados. */
 @Injectable({ providedIn: 'root' })
 export class WhatsappService {
   private readonly toast = inject(NotificationToastService);
   private readonly document = inject(DOCUMENT);
 
-  /** Busca os contatos e abre o do papel pedido. Resolve depois de abrir ou avisar. */
-  async conversar(contatos: Observable<ContatoWhatsapp | ContatoWhatsapp[]>, papel: Papel): Promise<void> {
+  async conversar(
+    contatos: Observable<ContatoWhatsapp | ContatoWhatsapp[]>,
+    papel: Papel,
+  ): Promise<void> {
     const rotulo = ROTULOS[papel] ?? 'contato';
     let contato: ContatoWhatsapp | undefined;
     try {
@@ -39,10 +40,16 @@ export class WhatsappService {
         }
         break;
       case 'SEM_TELEFONE':
-        this.toast.alerta(`O ${rotulo}${nome} não tem telefone cadastrado.`, 'WhatsApp indisponível');
+        this.toast.alerta(
+          `O ${rotulo}${nome} não tem telefone cadastrado.`,
+          'WhatsApp indisponível',
+        );
         return;
       case 'TELEFONE_INVALIDO':
-        this.toast.alerta(`O telefone cadastrado do ${rotulo}${nome} é inválido. Ele precisa atualizar o perfil.`, 'WhatsApp indisponível');
+        this.toast.alerta(
+          `O telefone cadastrado do ${rotulo}${nome} é inválido. Ele precisa atualizar o perfil.`,
+          'WhatsApp indisponível',
+        );
         return;
       case 'NAO_ASSOCIADO':
         this.toast.alerta(`Ainda não há ${rotulo} responsável associado.`, 'WhatsApp indisponível');

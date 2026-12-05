@@ -5,7 +5,6 @@ import { LucideAngularModule, ShieldAlert } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 
-/** Perfil sem permissão para a área acessada. */
 @Component({
   selector: 'app-acesso-negado-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,9 +27,22 @@ import { ButtonComponent } from '../../shared/components/button/button.component
     </div>
   `,
   styles: `
-    .centro { text-align: center; }
-    .centro .row { justify-content: center; }
-    .icone { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--space-3); border-radius: 50%; background: var(--color-warning-soft); color: var(--color-warning); }
+    .centro {
+      text-align: center;
+    }
+    .centro .row {
+      justify-content: center;
+    }
+    .icone {
+      display: inline-grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: var(--space-3);
+      border-radius: 50%;
+      background: var(--color-warning-soft);
+      color: var(--color-warning);
+    }
   `,
 })
 export class AcessoNegadoPage {

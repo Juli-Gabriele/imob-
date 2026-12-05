@@ -1,7 +1,6 @@
 import { ItemCatalogo } from './catalogo.models';
 import { Finalidade, StatusAprovacao, StatusDisponibilidade } from './enums';
 
-/** Card de busca e listagem (`ImovelResumoResponse`). */
 export interface ImovelResumo {
   id: number;
   titulo: string;
@@ -49,10 +48,7 @@ export interface ImagemImovel {
   tamanho: number;
 }
 
-/**
- * Detalhe do imóvel (`ImovelDetalheResponse`). Os campos de gestão (proprietário,
- * motivo de rejeição, visualizações) só vêm para quem gerencia o imóvel.
- */
+/** Os campos de gestão (proprietário, motivo de rejeição, visualizações) só vêm para quem gerencia o imóvel. */
 export interface ImovelDetalhe {
   id: number;
   titulo: string;
@@ -86,7 +82,6 @@ export interface ImovelDetalhe {
   version?: number;
 }
 
-/** Filtros da busca pública (`GET /properties`). */
 export interface FiltroImoveis {
   finalidade?: Finalidade;
   tipoId?: number;
@@ -106,7 +101,6 @@ export interface FiltroImoveis {
 /** Ordenações aceitas pela busca: `publicadoEm`, `preco` (da finalidade) e `areaTotal`. */
 export type OrdenacaoImoveis = 'publicadoEm,desc' | 'preco,asc' | 'preco,desc' | 'areaTotal,desc';
 
-/** Criação e edição (`ImovelRequest`). */
 export interface ImovelRequest {
   proprietarioId?: number;
   tipoId: number;

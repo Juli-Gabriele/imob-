@@ -27,7 +27,7 @@ export interface ItemMenu {
   icone: LucideIconData;
 }
 
-/** Menu lateral de cada perfil (seção 9). O backend valida toda permissão; o menu é só navegação. */
+/** O backend valida toda permissão; o menu é só navegação. */
 export const MENUS: Readonly<Record<Papel, ItemMenu[]>> = {
   CLIENTE: [
     { label: 'Dashboard', link: '/cliente/dashboard', icone: LayoutDashboard },

@@ -17,7 +17,18 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
 import { Finalidade, FiltroImoveis, OrdenacaoImoveis } from '../../shared/models';
 import { carga } from '../../shared/utils/carga';
 
-const NUMERICOS = ['tipoId', 'cidadeId', 'bairroId', 'precoMin', 'precoMax', 'quartosMin', 'banheirosMin', 'vagasMin', 'areaMin', 'areaMax'] as const;
+const NUMERICOS = [
+  'tipoId',
+  'cidadeId',
+  'bairroId',
+  'precoMin',
+  'precoMax',
+  'quartosMin',
+  'banheirosMin',
+  'vagasMin',
+  'areaMin',
+  'areaMax',
+] as const;
 const ORDENACOES: { value: OrdenacaoImoveis; label: string }[] = [
   { value: 'publicadoEm,desc', label: 'Mais recentes' },
   { value: 'preco,asc', label: 'Menor preço' },
@@ -37,7 +48,10 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
   if (finalidade === 'VENDA' || finalidade === 'ALUGUEL') {
     f.finalidade = finalidade;
   }
-  const caracteristicas = q.getAll('caracteristicas').map(Number).filter((n) => !Number.isNaN(n));
+  const caracteristicas = q
+    .getAll('caracteristicas')
+    .map(Number)
+    .filter((n) => !Number.isNaN(n));
   if (caracteristicas.length) {
     f.caracteristicas = caracteristicas;
   }
@@ -47,7 +61,7 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
   return f;
 }
 
-/** Busca pública (/imoveis, /comprar, /alugar). Filtros, ordenação e página ficam na URL. */
+/** Filtros, ordenação e página ficam na URL. */
 @Component({
   selector: 'app-imoveis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,7 +78,11 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
   template: `
     <div class="topo">
       <div class="container">
-        <app-page-header [titulo]="titulo()" [subtitulo]="subtitulo()" [migalhas]="[{ label: 'Início', link: '/' }, { label: titulo() }]" />
+        <app-page-header
+          [titulo]="titulo()"
+          [subtitulo]="subtitulo()"
+          [migalhas]="[{ label: 'Início', link: '/' }, { label: titulo() }]"
+        />
       </div>
     </div>
 
@@ -72,7 +90,12 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
       <aside class="filtros" [class.aberto]="filtrosAbertos()" aria-label="Filtros">
         <div class="filtros__topo">
           <h2>Filtros</h2>
-          <button type="button" class="fechar" (click)="filtrosAbertos.set(false)" aria-label="Fechar filtros">
+          <button
+            type="button"
+            class="fechar"
+            (click)="filtrosAbertos.set(false)"
+            aria-label="Fechar filtros"
+          >
             <lucide-icon [img]="i.X" [size]="20" aria-hidden="true" />
           </button>
         </div>
@@ -92,15 +115,28 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
         <div class="barra">
           <p class="contagem">
             @if (resultado.valor(); as r) {
-              <strong>{{ r.totalElements }}</strong> {{ r.totalElements === 1 ? 'imóvel encontrado' : 'imóveis encontrados' }}
+              <strong>{{ r.totalElements }}</strong>
+              {{ r.totalElements === 1 ? 'imóvel encontrado' : 'imóveis encontrados' }}
             }
           </p>
           <div class="barra__acoes">
-            <button appButton type="button" variante="contorno" tamanho="sm" class="abrir-filtros" (click)="filtrosAbertos.set(true)">
+            <button
+              appButton
+              type="button"
+              variante="contorno"
+              tamanho="sm"
+              class="abrir-filtros"
+              (click)="filtrosAbertos.set(true)"
+            >
               <lucide-icon [img]="i.SlidersHorizontal" [size]="16" aria-hidden="true" /> Filtros
             </button>
             <label class="sr-only" for="ordenacao">Ordenar por</label>
-            <select id="ordenacao" class="native-select ordenacao" [value]="ordenacao()" (change)="ordenar($any($event.target).value)">
+            <select
+              id="ordenacao"
+              class="native-select ordenacao"
+              [value]="ordenacao()"
+              (change)="ordenar($any($event.target).value)"
+            >
               @for (o of ordenacoes; track o.value) {
                 <option [value]="o.value">{{ o.label }}</option>
               }
@@ -115,20 +151,42 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
             }
           </div>
         } @else if (resultado.erro()) {
-          <app-empty-state tipo="erro" titulo="Não foi possível carregar os imóveis" [mensagem]="resultado.erro()">
-            <button appButton type="button" variante="contorno" (click)="resultado.recarregar()">Tentar novamente</button>
+          <app-empty-state
+            tipo="erro"
+            titulo="Não foi possível carregar os imóveis"
+            [mensagem]="resultado.erro()"
+          >
+            <button appButton type="button" variante="contorno" (click)="resultado.recarregar()">
+              Tentar novamente
+            </button>
           </app-empty-state>
         } @else if (resultado.valor(); as r) {
           @if (r.content.length) {
             <div class="grid grid--3">
               @for (imovel of r.content; track imovel.id) {
-                <app-property-card [imovel]="imovel" [favorito]="favoritos.ids().has(imovel.id)" (favoritar)="favoritos.alternar($event)" />
+                <app-property-card
+                  [imovel]="imovel"
+                  [favorito]="favoritos.ids().has(imovel.id)"
+                  (favoritar)="favoritos.alternar($event)"
+                />
               }
             </div>
-            <app-pagination [page]="r.page" [totalPages]="r.totalPages" [totalElements]="r.totalElements" [size]="r.size" (pageChange)="irPara($event)" />
+            <app-pagination
+              [page]="r.page"
+              [totalPages]="r.totalPages"
+              [totalElements]="r.totalElements"
+              [size]="r.size"
+              (pageChange)="irPara($event)"
+            />
           } @else {
-            <app-empty-state tipo="busca" titulo="Nenhum imóvel encontrado" mensagem="Tente ampliar a faixa de preço, trocar o bairro ou remover algumas características.">
-              <button appButton type="button" variante="contorno" (click)="aplicar({})">Limpar filtros</button>
+            <app-empty-state
+              tipo="busca"
+              titulo="Nenhum imóvel encontrado"
+              mensagem="Tente ampliar a faixa de preço, trocar o bairro ou remover algumas características."
+            >
+              <button appButton type="button" variante="contorno" (click)="aplicar({})">
+                Limpar filtros
+              </button>
             </app-empty-state>
           }
         }
@@ -136,28 +194,101 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
     </div>
   `,
   styles: `
-    .topo { background: var(--color-light); padding: var(--space-5) 0; }
-    .corpo { display: grid; gap: var(--space-5); padding-top: var(--space-5); padding-bottom: var(--space-7); }
-    @media (min-width: 1024px) { .corpo { grid-template-columns: 280px minmax(0, 1fr); align-items: start; } }
-    .filtros { display: none; }
-    .filtros.aberto {
-      display: block; position: fixed; inset: 0; z-index: 200; overflow-y: auto;
-      padding: var(--space-4); background: var(--color-bg);
+    .topo {
+      background: var(--color-light);
+      padding: var(--space-5) 0;
     }
-    .filtros__topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
-    .filtros__topo h2 { margin: 0; font-size: var(--font-size-lg); }
-    .fechar { display: inline-flex; padding: var(--space-2); border: none; background: none; cursor: pointer; }
+    .corpo {
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+      padding-bottom: var(--space-7);
+    }
     @media (min-width: 1024px) {
-      .filtros, .filtros.aberto { display: block; position: sticky; top: calc(var(--header-height) + var(--space-3)); inset: auto; z-index: auto; padding: 0; background: none; max-height: calc(100dvh - var(--header-height) - 2rem); overflow-y: auto; }
-      .fechar, .abrir-filtros { display: none; }
+      .corpo {
+        grid-template-columns: 280px minmax(0, 1fr);
+        align-items: start;
+      }
     }
-    .resultados { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-    .barra { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
-    .contagem { margin: 0; color: var(--color-muted); }
-    .contagem strong { color: var(--color-navy); }
-    .barra__acoes { display: flex; gap: var(--space-2); align-items: center; }
-    .ordenacao { width: auto; min-width: 170px; }
-    .resultados .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .filtros {
+      display: none;
+    }
+    .filtros.aberto {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      overflow-y: auto;
+      padding: var(--space-4);
+      background: var(--color-bg);
+    }
+    .filtros__topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+    .filtros__topo h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+    .fechar {
+      display: inline-flex;
+      padding: var(--space-2);
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    @media (min-width: 1024px) {
+      .filtros,
+      .filtros.aberto {
+        display: block;
+        position: sticky;
+        top: calc(var(--header-height) + var(--space-3));
+        inset: auto;
+        z-index: auto;
+        padding: 0;
+        background: none;
+        max-height: calc(100dvh - var(--header-height) - 2rem);
+        overflow-y: auto;
+      }
+      .fechar,
+      .abrir-filtros {
+        display: none;
+      }
+    }
+    .resultados {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+    .barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .contagem {
+      margin: 0;
+      color: var(--color-muted);
+    }
+    .contagem strong {
+      color: var(--color-navy);
+    }
+    .barra__acoes {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .ordenacao {
+      width: auto;
+      min-width: 170px;
+    }
+    .resultados .grid {
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
   `,
 })
 export class ImoveisPage {
@@ -176,14 +307,20 @@ export class ImoveisPage {
 
   private readonly query = toSignal(this.rota.queryParamMap, { requireSync: true });
   protected readonly filtro = computed(() => filtroDaUrl(this.query(), this.finalidade()));
-  protected readonly pagina = computed(() => Math.max(0, Number(this.query().get('page') ?? 0) || 0));
+  protected readonly pagina = computed(() =>
+    Math.max(0, Number(this.query().get('page') ?? 0) || 0),
+  );
   protected readonly ordenacao = computed<OrdenacaoImoveis>(() => {
     const s = this.query().get('sort') as OrdenacaoImoveis | null;
     return ORDENACOES.some((o) => o.value === s) ? (s as OrdenacaoImoveis) : 'publicadoEm,desc';
   });
 
   protected readonly titulo = computed(() =>
-    this.finalidade() === 'VENDA' ? 'Imóveis à venda' : this.finalidade() === 'ALUGUEL' ? 'Imóveis para alugar' : 'Todos os imóveis',
+    this.finalidade() === 'VENDA'
+      ? 'Imóveis à venda'
+      : this.finalidade() === 'ALUGUEL'
+        ? 'Imóveis para alugar'
+        : 'Todos os imóveis',
   );
   protected readonly subtitulo = computed(() =>
     this.finalidade() === 'VENDA'
@@ -207,13 +344,19 @@ export class ImoveisPage {
     const escolhida = this.cidadeSelecionada();
     return escolhida === undefined ? (this.filtro().cidadeId ?? null) : escolhida;
   });
-  protected readonly bairros = carga((id: number | null) => (id ? this.catalogo.bairros(id) : of([])), () => this.cidadeDosBairros());
+  protected readonly bairros = carga(
+    (id: number | null) => (id ? this.catalogo.bairros(id) : of([])),
+    () => this.cidadeDosBairros(),
+  );
 
   protected aplicar(filtro: FiltroImoveis): void {
     this.filtrosAbertos.set(false);
     this.cidadeSelecionada.set(undefined);
     const { finalidade, ...resto } = filtro;
-    const queryParams: Record<string, unknown> = { ...resto, sort: this.ordenacao() === 'publicadoEm,desc' ? undefined : this.ordenacao() };
+    const queryParams: Record<string, unknown> = {
+      ...resto,
+      sort: this.ordenacao() === 'publicadoEm,desc' ? undefined : this.ordenacao(),
+    };
     if (!this.finalidade() && finalidade) {
       queryParams['finalidade'] = finalidade;
     }
@@ -221,11 +364,19 @@ export class ImoveisPage {
   }
 
   protected ordenar(sort: OrdenacaoImoveis): void {
-    void this.router.navigate([], { relativeTo: this.rota, queryParams: { sort, page: null }, queryParamsHandling: 'merge' });
+    void this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { sort, page: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected irPara(page: number): void {
-    void this.router.navigate([], { relativeTo: this.rota, queryParams: { page: page || null }, queryParamsHandling: 'merge' });
+    void this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { page: page || null },
+      queryParamsHandling: 'merge',
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

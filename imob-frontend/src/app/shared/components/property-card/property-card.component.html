@@ -1,7 +1,13 @@
 <article class="card-imovel">
   <div class="foto">
     @if (imovel().capaUrl; as capa) {
-      <img [src]="capa" [alt]="'Foto do imóvel: ' + imovel().titulo" loading="lazy" width="480" height="320" />
+      <img
+        [src]="capa"
+        [alt]="'Foto do imóvel: ' + imovel().titulo"
+        loading="lazy"
+        width="480"
+        height="320"
+      />
     } @else {
       <div class="sem-foto" aria-hidden="true">Sem foto</div>
     }
@@ -19,7 +25,9 @@
         class="favoritar"
         [class.ativo]="favorito()"
         [attr.aria-pressed]="favorito()"
-        [attr.aria-label]="(favorito() ? 'Remover dos favoritos: ' : 'Favoritar: ') + imovel().titulo"
+        [attr.aria-label]="
+          (favorito() ? 'Remover dos favoritos: ' : 'Favoritar: ') + imovel().titulo
+        "
         (click)="aoFavoritar($event)"
       >
         <lucide-icon [img]="icones.Heart" [size]="18" aria-hidden="true" />
@@ -40,11 +48,13 @@
     <ul class="atributos">
       <li>
         <lucide-icon [img]="icones.BedDouble" [size]="16" aria-hidden="true" />
-        {{ imovel().quartos }} <span class="sr-only">quartos</span><span aria-hidden="true">qto{{ imovel().quartos === 1 ? '' : 's' }}</span>
+        {{ imovel().quartos }} <span class="sr-only">quartos</span
+        ><span aria-hidden="true">qto{{ imovel().quartos === 1 ? '' : 's' }}</span>
       </li>
       <li>
         <lucide-icon [img]="icones.Car" [size]="16" aria-hidden="true" />
-        {{ imovel().vagas }} <span class="sr-only">vagas</span><span aria-hidden="true">vaga{{ imovel().vagas === 1 ? '' : 's' }}</span>
+        {{ imovel().vagas }} <span class="sr-only">vagas</span
+        ><span aria-hidden="true">vaga{{ imovel().vagas === 1 ? '' : 's' }}</span>
       </li>
       @if (imovel().areaTotal) {
         <li>
@@ -65,7 +75,13 @@
           </p>
         }
       </div>
-      <a appButton variante="contorno" tamanho="sm" [routerLink]="link()" [attr.aria-label]="'Ver detalhes: ' + imovel().titulo">
+      <a
+        appButton
+        variante="contorno"
+        tamanho="sm"
+        [routerLink]="link()"
+        [attr.aria-label]="'Ver detalhes: ' + imovel().titulo"
+      >
         Ver detalhes
       </a>
     </div>

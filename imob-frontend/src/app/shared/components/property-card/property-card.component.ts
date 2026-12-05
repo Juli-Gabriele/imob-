@@ -7,7 +7,6 @@ import { AreaPipe } from '../../pipes/area.pipe';
 import { MoedaBrlPipe } from '../../pipes/moeda-brl.pipe';
 import { ButtonComponent } from '../button/button.component';
 
-/** Card de imóvel da vitrine e das listagens (componente de apresentação). */
 @Component({
   selector: 'app-property-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +31,9 @@ export class PropertyCardComponent {
   });
   protected readonly finalidades = computed(() => {
     const i = this.imovel();
-    return [i.venda ? 'Venda' : null, i.aluguel ? 'Aluguel' : null].filter((f): f is string => f !== null);
+    return [i.venda ? 'Venda' : null, i.aluguel ? 'Aluguel' : null].filter(
+      (f): f is string => f !== null,
+    );
   });
 
   protected aoFavoritar(evento: Event): void {

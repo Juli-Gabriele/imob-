@@ -12,16 +12,30 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 import { EditarContaRequest } from '../../shared/models';
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { somenteDigitos } from '../../shared/validators/documentos';
-import { confirmarSenhaValidator, cpfValidator, senhaForteValidator, telefoneValidator } from '../../shared/validators/validators';
+import {
+  confirmarSenhaValidator,
+  cpfValidator,
+  senhaForteValidator,
+  telefoneValidator,
+} from '../../shared/validators/validators';
 
-/** Dados da conta e troca de senha, com os campos do perfil de cada papel. */
 @Component({
   selector: 'app-perfil-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, ButtonComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent, DataHoraPipe],
+  imports: [
+    ReactiveFormsModule,
+    ButtonComponent,
+    FormFieldComponent,
+    PageHeaderComponent,
+    StatusBadgeComponent,
+    DataHoraPipe,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header titulo="Meu perfil" subtitulo="Mantenha seus dados de contato atualizados." />
+      <app-page-header
+        titulo="Meu perfil"
+        subtitulo="Mantenha seus dados de contato atualizados."
+      />
 
       @if (conta(); as c) {
         <section class="card resumo">
@@ -43,15 +57,39 @@ import { confirmarSenhaValidator, cpfValidator, senhaForteValidator, telefoneVal
         <form class="card stack" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
           <h2 class="secao-titulo">Dados pessoais</h2>
           <div class="grid grid--2">
-            <app-form-field [label]="c.proprietario?.tipoPessoa === 'PJ' ? 'Razão social' : 'Nome'" fieldId="pf-nome" [control]="form.controls.nome" [obrigatorio]="true">
+            <app-form-field
+              [label]="c.proprietario?.tipoPessoa === 'PJ' ? 'Razão social' : 'Nome'"
+              fieldId="pf-nome"
+              [control]="form.controls.nome"
+              [obrigatorio]="true"
+            >
               <input id="pf-nome" class="input" formControlName="nome" autocomplete="name" />
             </app-form-field>
-            <app-form-field label="E-mail" fieldId="pf-email" hint="Para trocar o e-mail, fale com o suporte.">
+            <app-form-field
+              label="E-mail"
+              fieldId="pf-email"
+              hint="Para trocar o e-mail, fale com o suporte."
+            >
               <input id="pf-email" class="input" [value]="c.email" disabled />
             </app-form-field>
             @if (c.cliente) {
-              <app-form-field label="CPF" fieldId="pf-cpf" [control]="form.controls.cpf" [hint]="c.cliente.cpf ? 'O CPF não pode ser alterado.' : 'Necessário para enviar propostas.'">
-                <input id="pf-cpf" class="input" formControlName="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+              <app-form-field
+                label="CPF"
+                fieldId="pf-cpf"
+                [control]="form.controls.cpf"
+                [hint]="
+                  c.cliente.cpf
+                    ? 'O CPF não pode ser alterado.'
+                    : 'Necessário para enviar propostas.'
+                "
+              >
+                <input
+                  id="pf-cpf"
+                  class="input"
+                  formControlName="cpf"
+                  inputmode="numeric"
+                  placeholder="000.000.000-00"
+                />
               </app-form-field>
               <app-form-field label="Data de nascimento" fieldId="pf-nasc">
                 <input id="pf-nasc" class="input" type="date" formControlName="dataNascimento" />
@@ -59,12 +97,23 @@ import { confirmarSenhaValidator, cpfValidator, senhaForteValidator, telefoneVal
             }
             @if (c.corretor) {
               <app-form-field label="CRECI" fieldId="pf-creci">
-                <input id="pf-creci" class="input" [value]="c.corretor.creci + '/' + c.corretor.creciUf" disabled />
+                <input
+                  id="pf-creci"
+                  class="input"
+                  [value]="c.corretor.creci + '/' + c.corretor.creciUf"
+                  disabled
+                />
               </app-form-field>
             }
             @if (!ehAdmin()) {
               <app-form-field label="Telefone" fieldId="pf-tel" [control]="form.controls.telefone">
-                <input id="pf-tel" class="input" type="tel" formControlName="telefone" autocomplete="tel" />
+                <input
+                  id="pf-tel"
+                  class="input"
+                  type="tel"
+                  formControlName="telefone"
+                  autocomplete="tel"
+                />
               </app-form-field>
             }
             @if (c.proprietario) {
@@ -74,35 +123,102 @@ import { confirmarSenhaValidator, cpfValidator, senhaForteValidator, telefoneVal
             }
           </div>
           @if (c.corretor) {
-            <label class="checkbox"><input type="checkbox" formControlName="disponivel" /> Disponível para receber novos atendimentos</label>
+            <label class="checkbox"
+              ><input type="checkbox" formControlName="disponivel" /> Disponível para receber novos
+              atendimentos</label
+            >
           }
-          <div><button appButton type="submit" [carregando]="salvando()">Salvar alterações</button></div>
+          <div>
+            <button appButton type="submit" [carregando]="salvando()">Salvar alterações</button>
+          </div>
         </form>
 
         <form class="card stack" [formGroup]="formSenha" (ngSubmit)="trocarSenha()" novalidate>
           <h2 class="secao-titulo">Alterar senha</h2>
           <div class="grid grid--3">
-            <app-form-field label="Senha atual" fieldId="ps-atual" [control]="formSenha.controls.senhaAtual" [obrigatorio]="true">
-              <input id="ps-atual" class="input" type="password" formControlName="senhaAtual" autocomplete="current-password" />
+            <app-form-field
+              label="Senha atual"
+              fieldId="ps-atual"
+              [control]="formSenha.controls.senhaAtual"
+              [obrigatorio]="true"
+            >
+              <input
+                id="ps-atual"
+                class="input"
+                type="password"
+                formControlName="senhaAtual"
+                autocomplete="current-password"
+              />
             </app-form-field>
-            <app-form-field label="Nova senha" fieldId="ps-nova" [control]="formSenha.controls.senha" [obrigatorio]="true">
-              <input id="ps-nova" class="input" type="password" formControlName="senha" autocomplete="new-password" />
+            <app-form-field
+              label="Nova senha"
+              fieldId="ps-nova"
+              [control]="formSenha.controls.senha"
+              [obrigatorio]="true"
+            >
+              <input
+                id="ps-nova"
+                class="input"
+                type="password"
+                formControlName="senha"
+                autocomplete="new-password"
+              />
             </app-form-field>
-            <app-form-field label="Confirmar nova senha" fieldId="ps-conf" [control]="formSenha.controls.confirmacao" [obrigatorio]="true">
-              <input id="ps-conf" class="input" type="password" formControlName="confirmacao" autocomplete="new-password" />
+            <app-form-field
+              label="Confirmar nova senha"
+              fieldId="ps-conf"
+              [control]="formSenha.controls.confirmacao"
+              [obrigatorio]="true"
+            >
+              <input
+                id="ps-conf"
+                class="input"
+                type="password"
+                formControlName="confirmacao"
+                autocomplete="new-password"
+              />
             </app-form-field>
           </div>
-          <div><button appButton type="submit" variante="secundario" [carregando]="trocandoSenha()">Alterar senha</button></div>
+          <div>
+            <button appButton type="submit" variante="secundario" [carregando]="trocandoSenha()">
+              Alterar senha
+            </button>
+          </div>
         </form>
       }
     </div>
   `,
   styles: `
-    .resumo { display: flex; gap: var(--space-4); align-items: center; }
-    .resumo h2 { margin: 0; color: var(--color-navy); font-size: var(--font-size-xl); }
-    .resumo p { margin: 2px 0 var(--space-2); }
-    .avatar { display: grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: var(--color-primary); color: var(--color-on-dark); font-size: var(--font-size-xl); font-weight: 700; }
-    .selos { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .resumo {
+      display: flex;
+      gap: var(--space-4);
+      align-items: center;
+    }
+    .resumo h2 {
+      margin: 0;
+      color: var(--color-navy);
+      font-size: var(--font-size-xl);
+    }
+    .resumo p {
+      margin: 2px 0 var(--space-2);
+    }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-on-dark);
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+    }
+    .selos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
   `,
 })
 export class PerfilPage {
@@ -133,7 +249,11 @@ export class PerfilPage {
     disponivel: [true],
   });
   protected readonly formSenha = this.fb.group(
-    { senhaAtual: ['', Validators.required], senha: ['', [Validators.required, senhaForteValidator]], confirmacao: ['', Validators.required] },
+    {
+      senhaAtual: ['', Validators.required],
+      senha: ['', [Validators.required, senhaForteValidator]],
+      confirmacao: ['', Validators.required],
+    },
     { validators: confirmarSenhaValidator() },
   );
 
@@ -169,10 +289,19 @@ export class PerfilPage {
     const telefone = v.telefone ? somenteDigitos(v.telefone) : undefined;
     const req: EditarContaRequest = { nome: v.nome.trim() };
     if (c.cliente) {
-      req.cliente = { nome: v.nome.trim(), cpf: v.cpf ? somenteDigitos(v.cpf) : undefined, telefone, dataNascimento: v.dataNascimento || undefined };
+      req.cliente = {
+        nome: v.nome.trim(),
+        cpf: v.cpf ? somenteDigitos(v.cpf) : undefined,
+        telefone,
+        dataNascimento: v.dataNascimento || undefined,
+      };
     }
     if (c.proprietario) {
-      req.proprietario = { nomeRazao: v.nome.trim(), telefone, enderecoContato: v.enderecoContato || undefined };
+      req.proprietario = {
+        nomeRazao: v.nome.trim(),
+        telefone,
+        enderecoContato: v.enderecoContato || undefined,
+      };
     }
     if (c.corretor) {
       req.corretor = { telefone, disponivel: v.disponivel };

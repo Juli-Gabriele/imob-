@@ -1,12 +1,13 @@
-/**
- * Enums do domínio, iguais aos do backend (Spring). Cada um é uma lista `as const`
- * (útil para montar selects) e um tipo união derivado dela.
- */
-
 export const PAPEIS = ['CLIENTE', 'PROPRIETARIO', 'CORRETOR', 'ADMIN'] as const;
 export type Papel = (typeof PAPEIS)[number];
 
-export const STATUS_CONTA = ['PENDENTE_ATIVACAO', 'ATIVA', 'INATIVA', 'BLOQUEADA', 'ANONIMIZADA'] as const;
+export const STATUS_CONTA = [
+  'PENDENTE_ATIVACAO',
+  'ATIVA',
+  'INATIVA',
+  'BLOQUEADA',
+  'ANONIMIZADA',
+] as const;
 export type StatusConta = (typeof STATUS_CONTA)[number];
 
 export const TIPOS_PESSOA = ['PF', 'PJ'] as const;
@@ -15,16 +16,26 @@ export type TipoPessoa = (typeof TIPOS_PESSOA)[number];
 export const VERIFICACOES = ['NAO_VERIFICADO', 'VERIFICADO'] as const;
 export type Verificacao = (typeof VERIFICACOES)[number];
 
-/** Finalidade de um imóvel. Um imóvel pode ter as duas (venda e aluguel). */
+/** Um imóvel pode ter as duas. */
 export const FINALIDADES = ['VENDA', 'ALUGUEL'] as const;
 export type Finalidade = (typeof FINALIDADES)[number];
 
-/** Eixo de aprovação do anúncio (seção 5.1). */
-export const STATUS_APROVACAO = ['RASCUNHO', 'PENDENTE', 'APROVADO', 'REJEITADO', 'RETIRADO'] as const;
+export const STATUS_APROVACAO = [
+  'RASCUNHO',
+  'PENDENTE',
+  'APROVADO',
+  'REJEITADO',
+  'RETIRADO',
+] as const;
 export type StatusAprovacao = (typeof STATUS_APROVACAO)[number];
 
-/** Disponibilidade de cada finalidade (seção 5.1). */
-export const STATUS_DISPONIBILIDADE = ['DISPONIVEL', 'EM_NEGOCIACAO', 'VENDIDO', 'ALUGADO', 'INDISPONIVEL'] as const;
+export const STATUS_DISPONIBILIDADE = [
+  'DISPONIVEL',
+  'EM_NEGOCIACAO',
+  'VENDIDO',
+  'ALUGADO',
+  'INDISPONIVEL',
+] as const;
 export type StatusDisponibilidade = (typeof STATUS_DISPONIBILIDADE)[number];
 
 export const STATUS_VISITA = [
@@ -86,7 +97,6 @@ export type OrigemAtendimento = (typeof ORIGENS_ATENDIMENTO)[number];
 export const STATUS_CONVERSA = ['ABERTA', 'ARQUIVADA'] as const;
 export type StatusConversa = (typeof STATUS_CONVERSA)[number];
 
-/** Finalidade desejada nas preferências do cliente. */
 export const FINALIDADES_DESEJADAS = ['COMPRA', 'ALUGUEL', 'AMBAS'] as const;
 export type FinalidadeDesejada = (typeof FINALIDADES_DESEJADAS)[number];
 

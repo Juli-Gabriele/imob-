@@ -8,7 +8,6 @@ import { LoadingService } from './core/services/loading.service';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confirm-dialog.component';
 import { ToastComponent } from './shared/components/toast/toast.component';
 
-/** Componente raiz: rotas, barra de progresso, toasts e diálogo de confirmação globais. */
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,14 +22,29 @@ import { ToastComponent } from './shared/components/toast/toast.component';
   `,
   styles: `
     .progresso {
-      position: fixed; inset: 0 0 auto; height: 3px; z-index: 1000; overflow: hidden;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      z-index: 1000;
+      overflow: hidden;
       background: var(--color-primary-soft);
     }
     .progresso::after {
-      content: ''; position: absolute; inset: 0; width: 40%;
-      background: var(--color-primary); animation: correr 1s ease-in-out infinite;
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: var(--color-primary);
+      animation: correr 1s ease-in-out infinite;
     }
-    @keyframes correr { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @keyframes correr {
+      from {
+        transform: translateX(-100%);
+      }
+      to {
+        transform: translateX(250%);
+      }
+    }
   `,
 })
 export class AppComponent {
@@ -40,7 +54,6 @@ export class AppComponent {
     const auth = inject(AuthService);
     const cliente = inject(ClienteService);
     const notificacoes = inject(NotificacaoService);
-    // Ao entrar ou sair: favoritos (corações dos cards) e contador do sino.
     effect(() => {
       const usuario = auth.usuario();
       if (usuario?.papeis.includes('CLIENTE')) {

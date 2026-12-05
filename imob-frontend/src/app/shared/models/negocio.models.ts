@@ -17,16 +17,12 @@ import {
 } from './enums';
 import { ImovelResumo } from './imovel.models';
 
-// ---------- Favoritos ----------
-
 export interface Favorito {
   imovel: ImovelResumo;
   /** false quando o imóvel saiu de publicação. */
   disponivel: boolean;
   favoritadoEm: string;
 }
-
-// ---------- Preferências e compatibilidade ----------
 
 export interface IdNome {
   id: number;
@@ -81,7 +77,6 @@ export interface CriterioAvaliado {
   nota: number;
 }
 
-/** Recomendação com nota de 0 a 100 e a justificativa por critério. */
 export interface Recomendacao {
   imovel: ImovelResumo;
   nota: number;
@@ -91,8 +86,6 @@ export interface Recomendacao {
   naoAtendidos: CriterioAvaliado[];
   aviso: string;
 }
-
-// ---------- Visitas ----------
 
 export interface Visita {
   id: number;
@@ -126,8 +119,6 @@ export interface HorarioLivre {
   inicio: string;
   fim: string;
 }
-
-// ---------- Propostas ----------
 
 export interface Proposta {
   id: number;
@@ -177,8 +168,6 @@ export interface PropostaRequest {
   validadeDias?: number;
 }
 
-// ---------- Negociações ----------
-
 export interface Negociacao {
   id: number;
   imovelId: number;
@@ -215,8 +204,6 @@ export interface NegociacaoDetalhe {
   historico: HistoricoNegociacao[];
 }
 
-// ---------- Contato pelo WhatsApp ----------
-
 export type SituacaoContato = 'DISPONIVEL' | 'SEM_TELEFONE' | 'TELEFONE_INVALIDO' | 'NAO_ASSOCIADO';
 
 /** Contato de uma parte para conversa externa. O `link` (wa.me) só vem com telefone válido. */
@@ -226,8 +213,6 @@ export interface ContatoWhatsapp {
   situacao: SituacaoContato;
   link?: string;
 }
-
-// ---------- Mensagens ----------
 
 export interface Conversa {
   id: number;
@@ -252,8 +237,6 @@ export interface Mensagem {
   lidaEm?: string;
 }
 
-// ---------- Notificações ----------
-
 export interface Notificacao {
   id: number;
   tipo: string;
@@ -264,8 +247,6 @@ export interface Notificacao {
   criadaEm: string;
   lidaEm?: string;
 }
-
-// ---------- Atendimentos (corretor) ----------
 
 export interface ClienteAtendido {
   id: number;
@@ -289,8 +270,6 @@ export interface Atendimento {
   fim?: string;
   observacoes?: string;
 }
-
-// ---------- Contratos e análise de documentos ----------
 
 export type TipoAnalise =
   | 'DOCUMENTOS_PESSOAIS'
@@ -349,7 +328,6 @@ export interface NegociacaoResumo {
   valorProposta?: number;
 }
 
-/** Análises de documentos e contrato de uma negociação. */
 export interface Dossie {
   negociacao: NegociacaoResumo;
   analises: AnaliseDocumento[];

@@ -13,20 +13,50 @@ import { StatCardComponent } from '../../shared/components/stat-card/stat-card.c
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { carga } from '../../shared/utils/carga';
 
-/** Painel do admin: fila de aprovação e visão geral da plataforma. */
 @Component({
   selector: 'app-admin-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideAngularModule, BarChartComponent, ButtonComponent, PageHeaderComponent, SkeletonComponent, StatCardComponent, DataHoraPipe],
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    BarChartComponent,
+    ButtonComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    DataHoraPipe,
+  ],
   template: `
     <div class="painel-pagina">
-      <app-page-header titulo="Administração" subtitulo="Visão geral da plataforma e itens que aguardam revisão." />
+      <app-page-header
+        titulo="Administração"
+        subtitulo="Visão geral da plataforma e itens que aguardam revisão."
+      />
 
       <div class="grid grid--4">
-        <app-stat-card rotulo="Usuários" [valor]="usuarios.valor()?.totalElements ?? '—'" [icone]="i.Users" />
-        <app-stat-card rotulo="Imóveis aguardando aprovação" [valor]="pendentes.valor()?.totalElements ?? '—'" [icone]="i.ClipboardList" tom="alerta" />
-        <app-stat-card rotulo="Imóveis publicados" [valor]="publicados()" [icone]="i.Building2" tom="sucesso" />
-        <app-stat-card rotulo="Negociações em andamento" [valor]="negociacoes.valor()?.totalElements ?? '—'" [icone]="i.Handshake" tom="navy" />
+        <app-stat-card
+          rotulo="Usuários"
+          [valor]="usuarios.valor()?.totalElements ?? '—'"
+          [icone]="i.Users"
+        />
+        <app-stat-card
+          rotulo="Imóveis aguardando aprovação"
+          [valor]="pendentes.valor()?.totalElements ?? '—'"
+          [icone]="i.ClipboardList"
+          tom="alerta"
+        />
+        <app-stat-card
+          rotulo="Imóveis publicados"
+          [valor]="publicados()"
+          [icone]="i.Building2"
+          tom="sucesso"
+        />
+        <app-stat-card
+          rotulo="Negociações em andamento"
+          [valor]="negociacoes.valor()?.totalElements ?? '—'"
+          [icone]="i.Handshake"
+          tom="navy"
+        />
       </div>
 
       <div class="duas">
@@ -46,7 +76,9 @@ import { carga } from '../../shared/utils/carga';
                     <strong>{{ im.titulo }}</strong>
                     <span class="muted">{{ im.bairro }}, {{ im.cidade }}</span>
                   </span>
-                  <a appButton tamanho="sm" variante="contorno" routerLink="/admin/imoveis">Revisar</a>
+                  <a appButton tamanho="sm" variante="contorno" routerLink="/admin/imoveis"
+                    >Revisar</a
+                  >
                 </li>
               } @empty {
                 <li class="muted">Nenhum imóvel aguardando revisão.</li>
@@ -83,15 +115,54 @@ import { carga } from '../../shared/utils/carga';
     </div>
   `,
   styles: `
-    .titulo-secao { display: flex; justify-content: space-between; align-items: center; }
-    .duas { display: grid; gap: var(--space-4); }
-    @media (min-width: 1024px) { .duas { grid-template-columns: 1fr 1fr; } }
-    .lista { display: grid; margin: 0; padding: 0; list-style: none; }
-    .lista li { display: flex; gap: var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
-    .lista li:last-child { border-bottom: none; }
-    .lista img { width: 64px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: 6px; background: var(--color-light); }
-    .texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .texto .muted { font-size: var(--font-size-sm); }
+    .titulo-secao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .duas {
+      display: grid;
+      gap: var(--space-4);
+    }
+    @media (min-width: 1024px) {
+      .duas {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .lista {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lista li {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .lista li:last-child {
+      border-bottom: none;
+    }
+    .lista img {
+      width: 64px;
+      height: 48px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--color-light);
+    }
+    .texto {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .texto .muted {
+      font-size: var(--font-size-sm);
+    }
   `,
 })
 export class AdminDashboardPage {
@@ -102,9 +173,15 @@ export class AdminDashboardPage {
   protected readonly i = { Building2, ClipboardList, Handshake, Users };
   protected readonly usuarios = carga(() => this.admin.usuarios({ size: 1 }));
   protected readonly pendentes = carga(() => this.imoveis.porAprovacao('PENDENTE', { size: 5 }));
-  protected readonly negociacoes = carga(() => this.negociacaoService.listar({ status: 'EM_ANDAMENTO', size: 1 }));
-  protected readonly relatorio = carga(() => this.admin.relatorio('properties', '2000-01-01', '2100-01-01'));
+  protected readonly negociacoes = carga(() =>
+    this.negociacaoService.listar({ status: 'EM_ANDAMENTO', size: 1 }),
+  );
+  protected readonly relatorio = carga(() =>
+    this.admin.relatorio('properties', '2000-01-01', '2100-01-01'),
+  );
   protected readonly auditoria = carga(() => this.admin.auditoria({ size: 6 }));
-  protected readonly porAprovacao = computed(() => (this.relatorio.valor()?.['porAprovacao'] as Record<string, number> | undefined) ?? {});
+  protected readonly porAprovacao = computed(
+    () => (this.relatorio.valor()?.['porAprovacao'] as Record<string, number> | undefined) ?? {},
+  );
   protected readonly publicados = computed(() => this.porAprovacao()['APROVADO'] ?? '—');
 }

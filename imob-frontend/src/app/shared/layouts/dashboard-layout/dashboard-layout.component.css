@@ -22,7 +22,9 @@
   background: var(--color-navy);
   color: var(--color-on-dark-muted);
   transform: translateX(-100%);
-  transition: transform var(--transition), width var(--transition);
+  transition:
+    transform var(--transition),
+    width var(--transition);
   overflow-y: auto;
 }
 

@@ -34,17 +34,27 @@
 
       <div class="conta">
         @if (usuario(); as u) {
-          <a appButton variante="secundario" tamanho="sm" [routerLink]="u.painelUrl" (click)="fecharMenu()">
+          <a
+            appButton
+            variante="secundario"
+            tamanho="sm"
+            [routerLink]="u.painelUrl"
+            (click)="fecharMenu()"
+          >
             <lucide-icon [img]="icones.LayoutDashboard" [size]="16" aria-hidden="true" />
             Meu painel
           </a>
-          <span class="avatar" [attr.aria-label]="'Logado como ' + u.nome" role="img">{{ iniciais(u.nome) }}</span>
+          <span class="avatar" [attr.aria-label]="'Logado como ' + u.nome" role="img">{{
+            iniciais(u.nome)
+          }}</span>
           <button appButton type="button" variante="fantasma" tamanho="sm" (click)="sair.emit()">
             <lucide-icon [img]="icones.LogOut" [size]="16" aria-hidden="true" />
             Sair
           </button>
         } @else {
-          <a appButton variante="fantasma" tamanho="sm" routerLink="/login" (click)="fecharMenu()">Entrar</a>
+          <a appButton variante="fantasma" tamanho="sm" routerLink="/login" (click)="fecharMenu()"
+            >Entrar</a
+          >
           <a appButton tamanho="sm" routerLink="/cadastro" (click)="fecharMenu()">Cadastrar-se</a>
         }
       </div>

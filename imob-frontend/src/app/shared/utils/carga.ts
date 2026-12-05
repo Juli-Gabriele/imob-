@@ -3,7 +3,6 @@ import { Observable, Subscription } from 'rxjs';
 
 import { mensagemDeErro } from '../../core/http/erros';
 
-/** Estado de uma leitura da API: valor, carregando e mensagem de erro. */
 export interface Carga<T> {
   readonly valor: Signal<T | undefined>;
   readonly carregando: Signal<boolean>;
@@ -12,12 +11,7 @@ export interface Carga<T> {
   definir(valor: T): void;
 }
 
-/**
- * Carrega dados para uma tela. Com `params`, recarrega sempre que eles mudam
- * (a requisição anterior é cancelada). `recarregar()` usa os parâmetros atuais, então
- * mudar o parâmetro e recarregar em seguida faz uma requisição só.
- * Chame no construtor (contexto de injeção).
- */
+/** Chame no construtor. Com `params`, recarrega quando eles mudam e cancela a requisição anterior. */
 export function carga<T, P = void>(fonte: (p: P) => Observable<T>, params?: () => P): Carga<T> {
   const valor = signal<T | undefined>(undefined);
   const carregando = signal(true);
