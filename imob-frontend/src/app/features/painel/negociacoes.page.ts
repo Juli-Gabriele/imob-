@@ -144,7 +144,7 @@ import { executarAcao } from '../../shared/utils/acao';
                       Cancelar
                     </button>
                   }
-                  @if (n.propostaId) {
+                  @if (n.propostaId && linkContratos()) {
                     <a
                       appButton
                       tamanho="sm"
@@ -384,8 +384,9 @@ export class NegociacoesPage {
 
   protected readonly etapas = ETAPAS_NEGOCIACAO;
   protected readonly conduz = computed(() => this.auth.tem('CORRETOR') || this.auth.tem('ADMIN'));
-  protected readonly linkContratos = computed(
-    () => BASE_AREA[this.auth.papelPrincipal() ?? 'CLIENTE'] + '/contratos',
+  /** Só o corretor tem a tela de documentos e contrato. */
+  protected readonly linkContratos = computed(() =>
+    this.auth.papelPrincipal() === 'CORRETOR' ? BASE_AREA.CORRETOR + '/contratos' : null,
   );
   protected readonly filtros: { valor: StatusNegociacao | null; label: string }[] = [
     { valor: 'EM_ANDAMENTO', label: 'Em andamento' },

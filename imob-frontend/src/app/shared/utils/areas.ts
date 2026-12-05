@@ -17,8 +17,12 @@ export function linkDoRecurso(
     return null;
   }
   const base = BASE_AREA[papel];
-  if (tipo === 'negociacao' && (tipoNotificacao?.startsWith('CONTRATO') || papel === 'CLIENTE')) {
+  // Contratos ficam só com o corretor; o admin não acompanha visitas, propostas nem negociações.
+  if (tipo === 'negociacao' && papel === 'CORRETOR' && tipoNotificacao?.startsWith('CONTRATO')) {
     return { link: `${base}/contratos`, query: id ? { negociacao: id } : undefined };
+  }
+  if (papel === 'ADMIN' && (tipo === 'visita' || tipo === 'proposta' || tipo === 'negociacao')) {
+    return null;
   }
   switch (tipo) {
     case 'visita':

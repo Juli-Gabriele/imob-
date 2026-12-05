@@ -142,7 +142,6 @@ export const routes: Routes = [
         title: 'Minhas negociações | Imob+',
         loadComponent: comum.negociacoes,
       },
-      { path: 'contratos', title: 'Meus contratos | Imob+', loadComponent: comum.contratos },
       { path: 'mensagens', title: 'Mensagens | Imob+', loadComponent: comum.mensagens },
       {
         path: 'preferencias',
@@ -186,7 +185,6 @@ export const routes: Routes = [
       { path: 'visitas', title: 'Visitas | Imob+', loadComponent: comum.visitas },
       { path: 'propostas', title: 'Propostas | Imob+', loadComponent: comum.propostas },
       { path: 'negociacoes', title: 'Negociações | Imob+', loadComponent: comum.negociacoes },
-      { path: 'contratos', title: 'Contratos | Imob+', loadComponent: comum.contratos },
       { path: 'mensagens', title: 'Mensagens | Imob+', loadComponent: comum.mensagens },
       { path: 'notificacoes', title: 'Notificações | Imob+', loadComponent: comum.notificacoes },
       { path: 'perfil', title: 'Meu perfil | Imob+', loadComponent: comum.perfil },
@@ -266,10 +264,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/catalogo-admin.page').then((m) => m.CatalogoAdminPage),
       },
-      { path: 'visitas', title: 'Visitas | Imob+', loadComponent: comum.visitas },
-      { path: 'propostas', title: 'Propostas | Imob+', loadComponent: comum.propostas },
-      { path: 'negociacoes', title: 'Negociações | Imob+', loadComponent: comum.negociacoes },
-      { path: 'contratos', title: 'Contratos | Imob+', loadComponent: comum.contratos },
       {
         path: 'relatorios',
         title: 'Relatórios | Imob+',
