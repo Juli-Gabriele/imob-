@@ -1,0 +1,19 @@
+# IDEs e ferramentas locais
+.idea/
+.junie/
+.vscode/
+*.iml
+
+# Cópias locais que não vão para o repositório
+/_backup_revisao/
+/audit/
+/commits-imob.ps1
+
+# Gerados no build / dependências
+node_modules/
+dist/
+.angular/
+target/
+
+# Banco H2 e uploads locais
+Backend/data/
