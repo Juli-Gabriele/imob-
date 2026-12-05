@@ -65,13 +65,6 @@ import {
             >
               <input id="pf-nome" class="input" formControlName="nome" autocomplete="name" />
             </app-form-field>
-            <app-form-field
-              label="E-mail"
-              fieldId="pf-email"
-              hint="Para trocar o e-mail, fale com o suporte."
-            >
-              <input id="pf-email" class="input" [value]="c.email" disabled />
-            </app-form-field>
             @if (c.cliente) {
               <app-form-field
                 label="CPF"
@@ -130,6 +123,49 @@ import {
           }
           <div>
             <button appButton type="submit" [carregando]="salvando()">Salvar alterações</button>
+          </div>
+        </form>
+
+        <form class="card stack" [formGroup]="formEmail" (ngSubmit)="trocarEmail()" novalidate>
+          <h2 class="secao-titulo">Alterar e-mail</h2>
+          <p class="muted">O e-mail é o seu login. Confirme com a senha atual.</p>
+          <div class="grid grid--3">
+            <app-form-field label="E-mail atual" fieldId="pe-atual">
+              <input id="pe-atual" class="input" [value]="c.email" readonly />
+            </app-form-field>
+            <app-form-field
+              label="Novo e-mail"
+              fieldId="pe-novo"
+              [control]="formEmail.controls.novoEmail"
+              [obrigatorio]="true"
+            >
+              <input
+                id="pe-novo"
+                class="input"
+                type="email"
+                formControlName="novoEmail"
+                autocomplete="email"
+              />
+            </app-form-field>
+            <app-form-field
+              label="Senha atual"
+              fieldId="pe-senha"
+              [control]="formEmail.controls.senhaAtual"
+              [obrigatorio]="true"
+            >
+              <input
+                id="pe-senha"
+                class="input"
+                type="password"
+                formControlName="senhaAtual"
+                autocomplete="current-password"
+              />
+            </app-form-field>
+          </div>
+          <div>
+            <button appButton type="submit" variante="secundario" [carregando]="trocandoEmail()">
+              Alterar e-mail
+            </button>
           </div>
         </form>
 
@@ -238,6 +274,7 @@ export class PerfilPage {
       .join(''),
   );
   protected readonly salvando = signal(false);
+  protected readonly trocandoEmail = signal(false);
   protected readonly trocandoSenha = signal(false);
 
   protected readonly form = this.fb.group({
@@ -247,6 +284,10 @@ export class PerfilPage {
     telefone: ['', telefoneValidator],
     enderecoContato: [''],
     disponivel: [true],
+  });
+  protected readonly formEmail = this.fb.group({
+    novoEmail: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    senhaAtual: ['', Validators.required],
   });
   protected readonly formSenha = this.fb.group(
     {
@@ -317,6 +358,29 @@ export class PerfilPage {
       error: (e: unknown) => {
         this.salvando.set(false);
         if (!aplicarErrosDeCampo(this.form, e)) {
+          this.toast.erro(mensagemDeErro(e));
+        }
+      },
+    });
+  }
+
+  protected trocarEmail(): void {
+    if (this.formEmail.invalid) {
+      this.formEmail.markAllAsTouched();
+      return;
+    }
+    const v = this.formEmail.getRawValue();
+    this.trocandoEmail.set(true);
+    this.contas.trocarEmail({ novoEmail: v.novoEmail.trim(), senhaAtual: v.senhaAtual }).subscribe({
+      next: (conta) => {
+        this.trocandoEmail.set(false);
+        this.auth.atualizarConta(conta);
+        this.formEmail.reset();
+        this.toast.sucesso('E-mail alterado. Use o novo e-mail no próximo login.');
+      },
+      error: (e: unknown) => {
+        this.trocandoEmail.set(false);
+        if (!aplicarErrosDeCampo(this.formEmail, e)) {
           this.toast.erro(mensagemDeErro(e));
         }
       },

@@ -34,6 +34,9 @@ public final class UsuarioDtos {
             @Valid EditarCorretorRequest corretor) {
     }
 
+    public record TrocarEmailRequest(@NotBlank @Email @Size(max = 254) String novoEmail, @NotBlank String senhaAtual) {
+    }
+
     public record TrocarSenhaRequest(@NotBlank String senhaAtual, @NotBlank @Senha String novaSenha) {
     }
 

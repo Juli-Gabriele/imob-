@@ -4,12 +4,14 @@ import io.github.imob.cliente.service.ClienteService;
 import io.github.imob.corretor.service.CorretorService;
 import io.github.imob.proprietario.service.ProprietarioService;
 import io.github.imob.shared.audit.service.AuditoriaService;
+import io.github.imob.shared.exception.ConflitoException;
 import io.github.imob.shared.exception.NaoAutenticadoException;
 import io.github.imob.shared.exception.NaoEncontradoException;
 import io.github.imob.shared.exception.RegraNegocioException;
 import io.github.imob.usuario.dto.UsuarioDtos.AtivarPapelRequest;
 import io.github.imob.usuario.dto.UsuarioDtos.ContaResponse;
 import io.github.imob.usuario.dto.UsuarioDtos.EditarContaRequest;
+import io.github.imob.usuario.dto.UsuarioDtos.TrocarEmailRequest;
 import io.github.imob.usuario.dto.UsuarioDtos.TrocarSenhaRequest;
 import io.github.imob.usuario.event.ContaEventos;
 import io.github.imob.usuario.model.Papel;
@@ -65,12 +67,26 @@ public class UsuarioService {
         return contaService.conta(u);
     }
 
+    /** O e-mail é o login: exige a senha atual para uma sessão roubada não tomar a conta. */
+    @Transactional
+    public ContaResponse trocarEmail(Long usuarioId, TrocarEmailRequest req) {
+        Usuario u = buscar(usuarioId);
+        conferirSenha(u, req.senhaAtual());
+        String novo = req.novoEmail().trim().toLowerCase();
+        if (!novo.equals(u.getEmail())) {
+            if (contaService.existeEmail(novo)) {
+                throw new ConflitoException("EMAIL_JA_CADASTRADO", "Já existe uma conta com este e-mail.");
+            }
+            u.setEmail(novo);
+            auditoria.registrar(usuarioId, "EMAIL_ALTERADO", "usuario", usuarioId, null);
+        }
+        return contaService.conta(u);
+    }
+
     @Transactional
     public void trocarSenha(Long usuarioId, TrocarSenhaRequest req) {
         Usuario u = buscar(usuarioId);
-        if (u.getSenhaHash() == null || !passwordEncoder.matches(req.senhaAtual(), u.getSenhaHash())) {
-            throw new NaoAutenticadoException("Senha atual incorreta.");
-        }
+        conferirSenha(u, req.senhaAtual());
         u.setSenhaHash(passwordEncoder.encode(req.novaSenha()));
         auditoria.registrar(usuarioId, "SENHA_ALTERADA", "usuario", usuarioId, null);
     }
@@ -132,5 +148,11 @@ public class UsuarioService {
 
     private Usuario buscar(Long id) {
         return usuarioRepository.findComPapeisById(id).orElseThrow(NaoEncontradoException::new);
+    }
+
+    private void conferirSenha(Usuario u, String senhaAtual) {
+        if (u.getSenhaHash() == null || !passwordEncoder.matches(senhaAtual, u.getSenhaHash())) {
+            throw new NaoAutenticadoException("Senha atual incorreta.");
+        }
     }
 }

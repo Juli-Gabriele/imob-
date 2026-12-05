@@ -4,6 +4,7 @@ import io.github.imob.shared.security.UsuarioLogado;
 import io.github.imob.usuario.dto.UsuarioDtos.AtivarPapelRequest;
 import io.github.imob.usuario.dto.UsuarioDtos.ContaResponse;
 import io.github.imob.usuario.dto.UsuarioDtos.EditarContaRequest;
+import io.github.imob.usuario.dto.UsuarioDtos.TrocarEmailRequest;
 import io.github.imob.usuario.dto.UsuarioDtos.TrocarSenhaRequest;
 import io.github.imob.usuario.service.UsuarioService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,6 +41,12 @@ public class UsuarioController {
     public ContaResponse editar(@AuthenticationPrincipal UsuarioLogado usuario,
                                 @Valid @RequestBody EditarContaRequest req) {
         return service.editar(usuario.id(), req);
+    }
+
+    @PatchMapping("/email")
+    public ContaResponse trocarEmail(@AuthenticationPrincipal UsuarioLogado usuario,
+                                     @Valid @RequestBody TrocarEmailRequest req) {
+        return service.trocarEmail(usuario.id(), req);
     }
 
     @PatchMapping("/password")

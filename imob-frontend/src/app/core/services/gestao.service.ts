@@ -12,6 +12,7 @@ import {
   Page,
   Papel,
   StatusConta,
+  TrocarEmailRequest,
   TrocarSenhaRequest,
   UsuarioResumo,
   Verificacao,
@@ -28,6 +29,10 @@ export class ContaService {
 
   editar(req: EditarContaRequest): Observable<Conta> {
     return this.api.patch<Conta>('/users/me', req);
+  }
+
+  trocarEmail(req: TrocarEmailRequest): Observable<Conta> {
+    return this.api.patch<Conta>('/users/me/email', req);
   }
 
   trocarSenha(req: TrocarSenhaRequest): Observable<void> {

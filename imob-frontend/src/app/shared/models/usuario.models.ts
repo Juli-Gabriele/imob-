@@ -104,6 +104,11 @@ export interface EditarContaRequest {
   corretor?: { telefone?: string; disponivel?: boolean };
 }
 
+export interface TrocarEmailRequest {
+  novoEmail: string;
+  senhaAtual: string;
+}
+
 export interface TrocarSenhaRequest {
   senhaAtual: string;
   novaSenha: string;

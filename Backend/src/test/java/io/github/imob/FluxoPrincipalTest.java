@@ -294,6 +294,33 @@ class FluxoPrincipalTest {
         assertThat(erro.get("detail").asString()).contains("bloqueado");
     }
 
+    @Test
+    @DisplayName("Troca de e-mail exige a senha atual e e-mail livre; o login passa a ser o novo")
+    void trocaDeEmail() throws Exception {
+        chamar(HttpMethod.POST, "/api/v1/auth/register", null, """
+                {"papel":"CLIENTE","email":"antigo@teste.local","senha":"Senha1234","aceiteTermos":true,
+                 "cliente":{"nome":"Edu"}}
+                """, 201);
+        chamar(HttpMethod.POST, "/api/v1/auth/register", null, """
+                {"papel":"CLIENTE","email":"ocupado@teste.local","senha":"Senha1234","aceiteTermos":true,
+                 "cliente":{"nome":"Olga"}}
+                """, 201);
+        String token = login("antigo@teste.local", "Senha1234");
+
+        chamar(HttpMethod.PATCH, "/api/v1/users/me/email", token,
+                "{\"novoEmail\":\"novo@teste.local\",\"senhaAtual\":\"errada123\"}", 401);
+        JsonNode conflito = chamar(HttpMethod.PATCH, "/api/v1/users/me/email", token,
+                "{\"novoEmail\":\"Ocupado@teste.local\",\"senhaAtual\":\"Senha1234\"}", 409);
+        assertThat(conflito.get("code").asString()).isEqualTo("EMAIL_JA_CADASTRADO");
+
+        JsonNode conta = chamar(HttpMethod.PATCH, "/api/v1/users/me/email", token,
+                "{\"novoEmail\":\"Novo@Teste.local\",\"senhaAtual\":\"Senha1234\"}", 200);
+        assertThat(conta.get("email").asString()).isEqualTo("novo@teste.local");
+        login("novo@teste.local", "Senha1234");
+        chamar(HttpMethod.POST, "/api/v1/auth/login", null,
+                "{\"email\":\"antigo@teste.local\",\"senha\":\"Senha1234\"}", 401);
+    }
+
     // ---------- Apoio ----------
 
     private String outroCliente() throws Exception {
