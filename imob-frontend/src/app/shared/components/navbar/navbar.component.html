@@ -1,0 +1,53 @@
+<header class="navbar">
+  <div class="container barra">
+    <a routerLink="/" class="logo" aria-label="Imob+ — página inicial">
+      Imob<span class="mais">+</span>
+    </a>
+
+    <button
+      type="button"
+      class="alternar"
+      [attr.aria-expanded]="menuAberto()"
+      aria-controls="menu-principal"
+      [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'"
+      (click)="menuAberto.set(!menuAberto())"
+    >
+      <lucide-icon [img]="menuAberto() ? icones.X : icones.Menu" [size]="24" aria-hidden="true" />
+    </button>
+
+    <nav id="menu-principal" class="menu" [class.aberto]="menuAberto()" aria-label="Principal">
+      <ul class="links">
+        @for (l of links; track l.link) {
+          <li>
+            <a
+              [routerLink]="l.link"
+              routerLinkActive="ativo"
+              [routerLinkActiveOptions]="{ exact: l.exato ?? false }"
+              ariaCurrentWhenActive="page"
+              (click)="fecharMenu()"
+            >
+              {{ l.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="conta">
+        @if (usuario(); as u) {
+          <a appButton variante="secundario" tamanho="sm" [routerLink]="u.painelUrl" (click)="fecharMenu()">
+            <lucide-icon [img]="icones.LayoutDashboard" [size]="16" aria-hidden="true" />
+            Meu painel
+          </a>
+          <span class="avatar" [attr.aria-label]="'Logado como ' + u.nome" role="img">{{ iniciais(u.nome) }}</span>
+          <button appButton type="button" variante="fantasma" tamanho="sm" (click)="sair.emit()">
+            <lucide-icon [img]="icones.LogOut" [size]="16" aria-hidden="true" />
+            Sair
+          </button>
+        } @else {
+          <a appButton variante="fantasma" tamanho="sm" routerLink="/login" (click)="fecharMenu()">Entrar</a>
+          <a appButton tamanho="sm" routerLink="/cadastro" (click)="fecharMenu()">Cadastrar-se</a>
+        }
+      </div>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,79 @@
+<form class="filtros" [formGroup]="form" (ngSubmit)="enviar()" aria-label="Filtros de imóveis">
+  @if (!finalidadeFixa()) {
+    <div class="campo">
+      <label for="filtro-finalidade">Finalidade</label>
+      <app-select inputId="filtro-finalidade" [opcoes]="opcoesFinalidade" placeholder="Comprar ou alugar" formControlName="finalidade" />
+    </div>
+  }
+
+  <div class="campo">
+    <label for="filtro-cidade">Cidade</label>
+    <app-select inputId="filtro-cidade" [opcoes]="opcoesCidades()" placeholder="Todas" formControlName="cidadeId" />
+  </div>
+
+  <div class="campo">
+    <label for="filtro-bairro">Bairro</label>
+    <app-select inputId="filtro-bairro" [opcoes]="opcoesBairros()" placeholder="Todos" formControlName="bairroId" />
+  </div>
+
+  <div class="campo">
+    <label for="filtro-tipo">Tipo de imóvel</label>
+    <app-select inputId="filtro-tipo" [opcoes]="opcoesTipos()" placeholder="Todos" formControlName="tipoId" />
+  </div>
+
+  <fieldset class="grupo">
+    <legend>Preço (R$)</legend>
+    <div class="dupla">
+      <label class="sr-only" for="filtro-preco-min">Preço mínimo</label>
+      <input id="filtro-preco-min" class="input" type="number" min="0" inputmode="numeric" placeholder="Mín." formControlName="precoMin" />
+      <label class="sr-only" for="filtro-preco-max">Preço máximo</label>
+      <input id="filtro-preco-max" class="input" type="number" min="0" inputmode="numeric" placeholder="Máx." formControlName="precoMax" />
+    </div>
+  </fieldset>
+
+  <div class="trio">
+    <div class="campo">
+      <label for="filtro-quartos">Quartos</label>
+      <app-select inputId="filtro-quartos" [opcoes]="opcoesMinimo" placeholder="Todos" formControlName="quartosMin" />
+    </div>
+    <div class="campo">
+      <label for="filtro-banheiros">Banheiros</label>
+      <app-select inputId="filtro-banheiros" [opcoes]="opcoesMinimo" placeholder="Todos" formControlName="banheirosMin" />
+    </div>
+    <div class="campo">
+      <label for="filtro-vagas">Vagas</label>
+      <app-select inputId="filtro-vagas" [opcoes]="opcoesMinimo" placeholder="Todas" formControlName="vagasMin" />
+    </div>
+  </div>
+
+  <fieldset class="grupo">
+    <legend>Área (m²)</legend>
+    <div class="dupla">
+      <label class="sr-only" for="filtro-area-min">Área mínima</label>
+      <input id="filtro-area-min" class="input" type="number" min="0" inputmode="numeric" placeholder="Mín." formControlName="areaMin" />
+      <label class="sr-only" for="filtro-area-max">Área máxima</label>
+      <input id="filtro-area-max" class="input" type="number" min="0" inputmode="numeric" placeholder="Máx." formControlName="areaMax" />
+    </div>
+  </fieldset>
+
+  @if (caracteristicas().length) {
+    <fieldset class="grupo">
+      <legend>Características</legend>
+      <ul class="caracteristicas">
+        @for (c of caracteristicas(); track c.id) {
+          <li>
+            <label class="checkbox">
+              <input type="checkbox" [checked]="marcada(c.id)" (change)="alternarCaracteristica(c.id, $any($event.target).checked)" />
+              {{ c.nome }}
+            </label>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  }
+
+  <div class="acoes">
+    <button appButton type="submit" [bloco]="true">Aplicar filtros</button>
+    <button appButton type="button" variante="fantasma" [bloco]="true" (click)="limpar()">Limpar</button>
+  </div>
+</form>

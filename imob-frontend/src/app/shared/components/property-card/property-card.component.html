@@ -1,0 +1,73 @@
+<article class="card-imovel">
+  <div class="foto">
+    @if (imovel().capaUrl; as capa) {
+      <img [src]="capa" [alt]="'Foto do imóvel: ' + imovel().titulo" loading="lazy" width="480" height="320" />
+    } @else {
+      <div class="sem-foto" aria-hidden="true">Sem foto</div>
+    }
+    <ul class="etiquetas" aria-label="Finalidades">
+      @for (f of finalidades(); track f) {
+        <li>{{ f }}</li>
+      }
+    </ul>
+    @if (selo()) {
+      <span class="selo">{{ selo() }}</span>
+    }
+    @if (mostrarFavoritar()) {
+      <button
+        type="button"
+        class="favoritar"
+        [class.ativo]="favorito()"
+        [attr.aria-pressed]="favorito()"
+        [attr.aria-label]="(favorito() ? 'Remover dos favoritos: ' : 'Favoritar: ') + imovel().titulo"
+        (click)="aoFavoritar($event)"
+      >
+        <lucide-icon [img]="icones.Heart" [size]="18" aria-hidden="true" />
+      </button>
+    }
+  </div>
+
+  <div class="corpo">
+    <p class="tipo">{{ imovel().tipo }}</p>
+    <h3 class="titulo">
+      <a [routerLink]="link()">{{ imovel().titulo }}</a>
+    </h3>
+    <p class="local">
+      <lucide-icon [img]="icones.MapPin" [size]="15" aria-hidden="true" />
+      {{ local() }}
+    </p>
+
+    <ul class="atributos">
+      <li>
+        <lucide-icon [img]="icones.BedDouble" [size]="16" aria-hidden="true" />
+        {{ imovel().quartos }} <span class="sr-only">quartos</span><span aria-hidden="true">qto{{ imovel().quartos === 1 ? '' : 's' }}</span>
+      </li>
+      <li>
+        <lucide-icon [img]="icones.Car" [size]="16" aria-hidden="true" />
+        {{ imovel().vagas }} <span class="sr-only">vagas</span><span aria-hidden="true">vaga{{ imovel().vagas === 1 ? '' : 's' }}</span>
+      </li>
+      @if (imovel().areaTotal) {
+        <li>
+          <lucide-icon [img]="icones.Ruler" [size]="16" aria-hidden="true" />
+          {{ imovel().areaTotal | area }}
+        </li>
+      }
+    </ul>
+
+    <div class="rodape">
+      <div class="precos">
+        @if (imovel().venda && imovel().precoVenda) {
+          <p class="preco">{{ imovel().precoVenda | moedaBrl: true }}</p>
+        }
+        @if (imovel().aluguel && imovel().valorAluguel) {
+          <p [class]="imovel().venda ? 'preco-secundario' : 'preco'">
+            {{ imovel().valorAluguel | moedaBrl: true }}<span class="mes">/mês</span>
+          </p>
+        }
+      </div>
+      <a appButton variante="contorno" tamanho="sm" [routerLink]="link()" [attr.aria-label]="'Ver detalhes: ' + imovel().titulo">
+        Ver detalhes
+      </a>
+    </div>
+  </div>
+</article>

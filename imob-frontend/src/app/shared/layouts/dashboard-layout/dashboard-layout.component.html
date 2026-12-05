@@ -1,0 +1,110 @@
+<a class="skip-link" href="#conteudo-painel">Pular para o conteúdo</a>
+
+<div class="painel" [class.recolhida]="recolhida()">
+  @if (gavetaAberta()) {
+    <div class="sombra" (click)="fecharGaveta()" aria-hidden="true"></div>
+  }
+
+  <aside id="menu-lateral" class="lateral" [class.aberta]="gavetaAberta()" aria-label="Menu do painel">
+    <div class="marca">
+      <a routerLink="/" class="logo" aria-label="Imob+ — página inicial">
+        @if (recolhida()) {
+          I<span class="mais">+</span>
+        } @else {
+          Imob<span class="mais">+</span>
+        }
+      </a>
+      <button type="button" class="fechar-gaveta" (click)="fecharGaveta()" aria-label="Fechar menu">
+        <lucide-icon [img]="icones.X" [size]="20" aria-hidden="true" />
+      </button>
+    </div>
+    <p class="area" [class.sr-only]="recolhida()">{{ titulo() }}</p>
+    <nav>
+      <ul class="itens">
+        @for (item of itens(); track item.link) {
+          <li>
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="ativo"
+              ariaCurrentWhenActive="page"
+              [attr.title]="recolhida() ? item.label : null"
+              (click)="fecharGaveta()"
+            >
+              <lucide-icon [img]="item.icone" [size]="20" aria-hidden="true" />
+              <span class="rotulo" [class.sr-only]="recolhida()">{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <button
+      type="button"
+      class="recolher"
+      (click)="recolhida.set(!recolhida())"
+      [attr.aria-label]="recolhida() ? 'Expandir menu' : 'Recolher menu'"
+      [attr.aria-expanded]="!recolhida()"
+    >
+      <lucide-icon [img]="recolhida() ? icones.PanelLeftOpen : icones.PanelLeftClose" [size]="20" aria-hidden="true" />
+    </button>
+  </aside>
+
+  <div class="principal">
+    <header class="topo">
+      <button
+        type="button"
+        class="abrir-gaveta"
+        (click)="gavetaAberta.set(true)"
+        aria-label="Abrir menu"
+        aria-controls="menu-lateral"
+        [attr.aria-expanded]="gavetaAberta()"
+      >
+        <lucide-icon [img]="icones.Menu" [size]="22" aria-hidden="true" />
+      </button>
+
+      <div class="direita">
+        <a class="sino" [routerLink]="linkNotificacoes()" [attr.aria-label]="'Notificações: ' + naoLidas() + ' não lidas'">
+          <lucide-icon [img]="icones.Bell" [size]="22" aria-hidden="true" />
+          @if (naoLidas() > 0) {
+            <span class="contador" aria-hidden="true">{{ naoLidas() > 99 ? '99+' : naoLidas() }}</span>
+          }
+        </a>
+
+        <div class="perfil">
+          <button
+            type="button"
+            class="botao-perfil"
+            [attr.aria-expanded]="menuPerfilAberto()"
+            aria-haspopup="menu"
+            aria-controls="menu-perfil"
+            (click)="menuPerfilAberto.set(!menuPerfilAberto())"
+            (keydown.escape)="menuPerfilAberto.set(false)"
+          >
+            <span class="avatar" aria-hidden="true">
+              <lucide-icon [img]="icones.UserRound" [size]="18" />
+            </span>
+            <span class="nome">{{ nomeUsuario() }}</span>
+            <lucide-icon [img]="icones.ChevronDown" [size]="16" aria-hidden="true" />
+          </button>
+          @if (menuPerfilAberto()) {
+            <ul id="menu-perfil" class="menu-perfil" role="menu" (keydown.escape)="menuPerfilAberto.set(false)">
+              <li role="none">
+                <a role="menuitem" [routerLink]="linkPerfil()" (click)="menuPerfilAberto.set(false)">
+                  <lucide-icon [img]="icones.UserRound" [size]="16" aria-hidden="true" /> Meu perfil
+                </a>
+              </li>
+              <li role="none">
+                <button role="menuitem" type="button" (click)="menuPerfilAberto.set(false); sair()">
+                  <lucide-icon [img]="icones.LogOut" [size]="16" aria-hidden="true" /> Sair
+                </button>
+              </li>
+            </ul>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo-painel" class="conteudo" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

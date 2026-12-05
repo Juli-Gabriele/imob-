@@ -1,0 +1,58 @@
+<div
+  class="zona"
+  [class.arrastando]="arrastando()"
+  (dragover)="aoArrastar($event, true)"
+  (dragleave)="aoArrastar($event, false)"
+  (drop)="aoSoltar($event)"
+>
+  <lucide-icon [img]="icones.ImagePlus" [size]="32" aria-hidden="true" />
+  <p class="texto">
+    Arraste as fotos para cá ou
+    <label class="escolher" [attr.for]="inputId()">escolha no computador</label>
+  </p>
+  <p class="muted dica">
+    JPEG, PNG ou WebP, até {{ tamanhoMaxMb() }} MB cada. Restam {{ restantes() }} de {{ maxArquivos() }}.
+  </p>
+  <input
+    class="sr-only"
+    type="file"
+    multiple
+    [id]="inputId()"
+    [accept]="accept()"
+    [disabled]="restantes() <= 0"
+    (change)="aoSelecionar($event)"
+  />
+</div>
+
+<div aria-live="polite">
+  @if (erros().length) {
+    <ul class="erros">
+      @for (erro of erros(); track $index) {
+        <li>{{ erro }}</li>
+      }
+    </ul>
+  }
+</div>
+
+@if (arquivos().length) {
+  <ul class="previas" aria-label="Fotos selecionadas">
+    @for (a of arquivos(); track a.id) {
+      <li class="previa" [class.capa]="a.capa">
+        <img [src]="a.previewUrl" [alt]="'Pré-visualização de ' + a.arquivo.name" />
+        @if (a.capa) {
+          <span class="selo-capa">Capa</span>
+        }
+        <div class="acoes">
+          @if (!a.capa) {
+            <button type="button" (click)="definirCapa(a.id)" [attr.aria-label]="'Usar como capa: ' + a.arquivo.name">
+              <lucide-icon [img]="icones.Star" [size]="16" aria-hidden="true" />
+            </button>
+          }
+          <button type="button" class="remover" (click)="remover(a.id)" [attr.aria-label]="'Remover ' + a.arquivo.name">
+            <lucide-icon [img]="icones.Trash2" [size]="16" aria-hidden="true" />
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+}
