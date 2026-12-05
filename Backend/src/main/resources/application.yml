@@ -1,0 +1,79 @@
+# Configuração comum a todos os perfis (seção 10.4).
+# Segredos só por variáveis de ambiente; os perfis dev e test trazem valores locais seguros.
+spring:
+  application:
+    name: imob-api
+  profiles:
+    default: dev
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+        default_batch_fetch_size: 50
+
+  flyway:
+    locations: classpath:db/migration
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-null-for-primitives: false
+    time-zone: America/Sao_Paulo
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+imob:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-minutes: ${JWT_ACCESS_MINUTES:15}
+    refresh-days: ${JWT_REFRESH_DAYS:7}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  cookie:
+    secure: true
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  storage:
+    path: ${STORAGE_PATH:./data/uploads}
+  mail:
+    from: ${MAIL_FROM:nao-responda@imobmais.com.br}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  termos:
+    versao: "2026-10"
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "

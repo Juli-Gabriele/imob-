@@ -1,0 +1,27 @@
+# MySQL 8 e Mailpit para desenvolvimento (seção 10.4).
+# Subir:  docker compose up -d
+# Rodar a API contra o MySQL: perfil prod com as variáveis DB_* (ver README.md).
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: imob-mysql
+    environment:
+      MYSQL_DATABASE: imob
+      MYSQL_USER: imob
+      MYSQL_PASSWORD: imob
+      MYSQL_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - imob-mysql:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    container_name: imob-mailpit
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # interface web: http://localhost:8025
+
+volumes:
+  imob-mysql:

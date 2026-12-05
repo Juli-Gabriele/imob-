@@ -1,0 +1,13 @@
+# Produção: MySQL 8 (utf8mb4). Tudo sensível vem de variáveis de ambiente.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
