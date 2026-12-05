@@ -1,0 +1,55 @@
+# Testes: H2 em memória no modo MySQL, mesmo schema do Flyway.
+spring:
+  profiles:
+    active: test
+  datasource:
+    url: jdbc:h2:mem:imob-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;NON_KEYWORDS=VALUE,DATA;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-null-for-primitives: false
+  h2:
+    console:
+      enabled: false
+
+imob:
+  jwt:
+    secret: dGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtMzJieXRlcw==
+    access-minutes: 15
+    refresh-days: 7
+  cors:
+    allowed-origins: http://localhost:4200
+  cookie:
+    secure: false
+  frontend-url: http://localhost:4200
+  storage:
+    path: ./target/test-uploads
+  mail:
+    from: teste@imob.local
+  admin:
+    email: admin@teste.local
+    initial-password: Admin12345
+  termos:
+    versao: "teste"
+  # O limite de requisições tem teste próprio; nos demais testes ele atrapalharia os vários logins.
+  rate-limit:
+    enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
