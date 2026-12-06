@@ -9,6 +9,7 @@ import io.github.imob.auth.model.TokenSenha;
 import io.github.imob.auth.repository.RefreshTokenRepository;
 import io.github.imob.auth.repository.TokenSenhaRepository;
 import io.github.imob.cliente.service.ClienteService;
+import io.github.imob.corretor.service.CorretorService;
 import io.github.imob.proprietario.service.ProprietarioService;
 import io.github.imob.shared.audit.service.AuditoriaService;
 import io.github.imob.shared.exception.NaoAutenticadoException;
@@ -49,6 +50,7 @@ public class AuthService {
     private final ContaService contaService;
     private final ClienteService clienteService;
     private final ProprietarioService proprietarioService;
+    private final CorretorService corretorService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
@@ -66,8 +68,8 @@ public class AuthService {
 
     @Transactional
     public ContaResponse registrar(RegistroRequest req) {
-        if (req.papel() != Papel.CLIENTE && req.papel() != Papel.PROPRIETARIO) {
-            throw new RegraNegocioException("PAPEIS_INVALIDOS", "O auto-cadastro é só para cliente ou proprietário.");
+        if (req.papel() == Papel.ADMIN) {
+            throw new RegraNegocioException("PAPEIS_INVALIDOS", "O auto-cadastro é só para cliente, proprietário ou corretor.");
         }
         Usuario u = contaService.criarUsuario(req.email(), passwordEncoder.encode(req.senha()), StatusConta.ATIVA, null);
         u.setTermosVersao(versaoTermos);
@@ -77,6 +79,11 @@ public class AuthService {
                 throw new RegraNegocioException("VALIDACAO", "Informe os dados do perfil de cliente.");
             }
             clienteService.criar(u, req.cliente());
+        } else if (req.papel() == Papel.CORRETOR) {
+            if (req.corretor() == null) {
+                throw new RegraNegocioException("VALIDACAO", "Informe os dados do perfil de corretor.");
+            }
+            corretorService.criar(u, req.corretor());
         } else {
             if (req.proprietario() == null) {
                 throw new RegraNegocioException("VALIDACAO", "Informe os dados do perfil de proprietário.");

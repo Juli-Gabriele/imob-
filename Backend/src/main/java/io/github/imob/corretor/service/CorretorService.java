@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/** Perfil de corretor (seção 2.6). Criado só pelo admin; CPF e CRECI são obrigatórios e únicos. */
+/** Perfil de corretor (seção 2.6). Criado no auto-cadastro ou pelo admin; CPF e CRECI são obrigatórios e únicos. */
 @Service
 @RequiredArgsConstructor
 public class CorretorService {

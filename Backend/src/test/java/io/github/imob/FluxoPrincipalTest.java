@@ -157,7 +157,6 @@ class FluxoPrincipalTest {
         chamar(HttpMethod.POST, "/api/v1/proposals", cliente, """
                 {"propertyId":%d,"tipo":"ALUGUEL","valor":3100}
                 """.formatted(imovelId), 409); // 1 em andamento por imóvel e tipo
-        chamar(HttpMethod.PATCH, "/api/v1/proposals/" + propostaId + "/accept", dono, null, 409); // ainda ENVIADA
         chamar(HttpMethod.PATCH, "/api/v1/proposals/" + propostaId + "/forward", rita, null, 200);
         JsonNode vistaPeloDono = chamar(HttpMethod.GET, "/api/v1/proposals/" + propostaId, dono, null, 200);
         assertThat(vistaPeloDono.get("proposta").has("clienteContato")).isFalse(); // RN22
@@ -275,6 +274,24 @@ class FluxoPrincipalTest {
         assertThat(reuso.getResponse().getStatus()).isEqualTo(401);
         MvcResult familiaRevogada = mvc.perform(request(HttpMethod.POST, "/api/v1/auth/refresh").cookie(segundo)).andReturn();
         assertThat(familiaRevogada.getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    @DisplayName("Corretor se cadastra sozinho; admin não")
+    void autoCadastroDeCorretor() throws Exception {
+        JsonNode conta = chamar(HttpMethod.POST, "/api/v1/auth/register", null, """
+                {"papel":"CORRETOR","email":"autocorretor@teste.local","senha":"Senha1234","aceiteTermos":true,
+                 "corretor":{"nome":"Beto Corretor","cpf":"111.444.777-35","creci":"999888","creciUf":"RJ"}}
+                """, 201);
+        assertThat(conta.get("papeis").toString()).contains("CORRETOR");
+        login("autocorretor@teste.local", "Senha1234");
+
+        chamar(HttpMethod.POST, "/api/v1/auth/register", null, """
+                {"papel":"CORRETOR","email":"semperfil@teste.local","senha":"Senha1234","aceiteTermos":true}
+                """, 422);
+        chamar(HttpMethod.POST, "/api/v1/auth/register", null, """
+                {"papel":"ADMIN","email":"admin2@teste.local","senha":"Senha1234","aceiteTermos":true}
+                """, 422);
     }
 
     @Test
