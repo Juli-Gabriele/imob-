@@ -37,8 +37,9 @@ const ROTULOS_STATUS: Readonly<Record<string, RotuloStatus>> = {
   CONCLUIDA: { label: 'Concluída', tom: 'sucesso' },
   NAO_REALIZADA: { label: 'Não realizada', tom: 'neutro' },
   // Proposta
-  ENVIADA: { label: 'Enviada', tom: 'info' },
-  EM_ANALISE: { label: 'Em análise', tom: 'alerta' },
+  // Proposta: ENVIADA = o corretor está analisando; EM_ANALISE = já encaminhada para quem decide.
+  ENVIADA: { label: 'Em análise', tom: 'alerta' },
+  EM_ANALISE: { label: 'Enviada', tom: 'info' },
   ACEITA: { label: 'Aceita', tom: 'sucesso' },
   REJEITADA: { label: 'Rejeitada', tom: 'perigo' },
   CONTRAPROPOSTA: { label: 'Contraproposta', tom: 'info' },

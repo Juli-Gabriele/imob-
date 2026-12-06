@@ -102,7 +102,7 @@ const EM_ANDAMENTO: StatusProposta[] = ['ENVIADA', 'EM_ANALISE', 'SUSPENSA', 'CO
           <div class="acoes-linha">
             @if (podeEncaminhar(p)) {
               <button appButton type="button" tamanho="sm" (click)="encaminhar(p)">
-                Encaminhar
+                Encaminhar ao proprietário
               </button>
             }
             @if (podeDecidir(p)) {
@@ -347,7 +347,10 @@ export class PropostasPage {
     return p.status === 'ENVIADA' && (this.auth.tem('ADMIN') || p.corretorId === this.meuId());
   }
 
-  /** Decide quem recebeu a oferta: o proprietário decide a do cliente, e o cliente a contraproposta. */
+  /**
+   * Decide quem recebeu a oferta: o proprietário decide a do cliente depois que o corretor
+   * encaminha, e o cliente a contraproposta.
+   */
   protected podeDecidir(p: Proposta): boolean {
     return (
       p.status === 'EM_ANALISE' &&
