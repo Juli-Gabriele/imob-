@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormControl,
@@ -33,13 +33,15 @@ import {
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
-import { Bairro, ImagemImovel, ImovelDetalhe, ImovelRequest } from '../../shared/models';
+import { ImagemImovel, ImovelDetalhe, ImovelRequest } from '../../shared/models';
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { somenteDigitos } from '../../shared/validators/documentos';
 import { cepValidator } from '../../shared/validators/validators';
 import { carga } from '../../shared/utils/carga';
 
 const PASSOS = ['Dados básicos', 'Localização', 'Detalhes', 'Fotos', 'Revisão'] as const;
+const UFS =
+  'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
 const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
   new FormControl<number | null>(v, validadores);
 
@@ -215,7 +217,7 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                 Na busca pública aparecem só o bairro e a cidade. O endereço completo é liberado
                 para quem tem visita confirmada.
               </p>
-              <div class="grid grid--3">
+              <div class="grid grid--4">
                 <app-form-field
                   label="CEP"
                   fieldId="im-cep"
@@ -233,52 +235,38 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                 <app-form-field
                   label="Cidade"
                   fieldId="im-cidade"
-                  [control]="form.controls.cidadeId"
+                  [control]="form.controls.cidade"
                   [obrigatorio]="true"
                 >
-                  <select id="im-cidade" class="native-select" formControlName="cidadeId">
-                    <option [ngValue]="null" disabled>Selecione</option>
-                    @for (c of cidades.valor(); track c.id) {
-                      <option [ngValue]="c.id">{{ c.nome }} - {{ c.uf }}</option>
+                  <input
+                    id="im-cidade"
+                    class="input"
+                    formControlName="cidade"
+                    autocomplete="address-level2"
+                  />
+                </app-form-field>
+                <app-form-field
+                  label="UF"
+                  fieldId="im-uf"
+                  [control]="form.controls.uf"
+                  [obrigatorio]="true"
+                >
+                  <select id="im-uf" class="native-select" formControlName="uf">
+                    <option value="" disabled>Selecione</option>
+                    @for (uf of ufs; track uf) {
+                      <option [value]="uf">{{ uf }}</option>
                     }
                   </select>
                 </app-form-field>
                 <app-form-field
                   label="Bairro"
                   fieldId="im-bairro"
-                  [control]="form.controls.bairroId"
+                  [control]="form.controls.bairro"
                   [obrigatorio]="true"
                 >
-                  <select id="im-bairro" class="native-select" formControlName="bairroId">
-                    <option [ngValue]="null" disabled>
-                      {{ cidadeId() ? 'Selecione' : 'Escolha a cidade' }}
-                    </option>
-                    @for (b of bairros.valor(); track b.id) {
-                      <option [ngValue]="b.id">{{ b.nome }}</option>
-                    }
-                  </select>
+                  <input id="im-bairro" class="input" formControlName="bairro" />
                 </app-form-field>
               </div>
-              @if (cidadeId()) {
-                <div class="novo-bairro">
-                  <label class="sr-only" for="im-novo-bairro">Novo bairro</label>
-                  <input
-                    id="im-novo-bairro"
-                    class="input"
-                    [formControl]="novoBairro"
-                    placeholder="Bairro não está na lista? Digite aqui"
-                  />
-                  <button
-                    appButton
-                    type="button"
-                    variante="contorno"
-                    (click)="adicionarBairro()"
-                    [desabilitado]="!novoBairro.value.trim()"
-                  >
-                    Adicionar bairro
-                  </button>
-                </div>
-              }
               <div class="grid grid--3">
                 <app-form-field
                   label="Logradouro"
@@ -471,7 +459,8 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                   <dt>Endereço</dt>
                   <dd>
                     {{ form.controls.logradouro.value }} {{ form.controls.numero.value }} —
-                    {{ nomeBairro() }}
+                    {{ form.controls.bairro.value }}, {{ form.controls.cidade.value }} -
+                    {{ form.controls.uf.value }}
                   </dd>
                 </div>
                 <div>
@@ -609,10 +598,6 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
       font-size: var(--font-size-xs);
       font-weight: 500;
     }
-    .novo-bairro {
-      display: flex;
-      gap: var(--space-2);
-    }
     .lista-checks {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -694,7 +679,6 @@ export class ImovelFormPage {
 
   protected readonly tipos = carga(() => this.catalogo.tipos());
   protected readonly caracteristicas = carga(() => this.catalogo.caracteristicas());
-  protected readonly cidades = carga(() => this.catalogo.cidades().pipe(map((p) => p.content)));
 
   protected readonly form = this.fb.group({
     tipoId: num(null, Validators.required),
@@ -707,8 +691,9 @@ export class ImovelFormPage {
     condominio: num(null, Validators.min(0)),
     iptu: num(null, Validators.min(0)),
     cep: ['', [Validators.required, cepValidator]],
-    cidadeId: num(null, Validators.required),
-    bairroId: num(null, Validators.required),
+    cidade: ['', [Validators.required, Validators.maxLength(120)]],
+    uf: ['', Validators.required],
+    bairro: ['', [Validators.required, Validators.maxLength(120)]],
     logradouro: ['', Validators.required],
     numero: [''],
     complemento: [''],
@@ -719,31 +704,20 @@ export class ImovelFormPage {
     banheiros: num(1, Validators.required, Validators.min(0)),
     vagas: num(0, Validators.required, Validators.min(0)),
   });
-  protected readonly novoBairro = new FormControl('', { nonNullable: true });
+  protected readonly ufs = UFS;
   protected readonly venda = toSignal(this.form.controls.venda.valueChanges, {
     initialValue: true,
   });
   protected readonly aluguel = toSignal(this.form.controls.aluguel.valueChanges, {
     initialValue: false,
   });
-  protected readonly cidadeId = toSignal(this.form.controls.cidadeId.valueChanges, {
-    initialValue: null,
-  });
   private readonly tipoId = toSignal(this.form.controls.tipoId.valueChanges, {
-    initialValue: null,
-  });
-  private readonly bairroId = toSignal(this.form.controls.bairroId.valueChanges, {
     initialValue: null,
   });
   /** Id do imóvel criado nesta tela: se as fotos falharem, salvar de novo edita em vez de criar outro. */
   private idCriado: number | null = null;
   protected readonly semFinalidade = signal(false);
   protected readonly selecionadas = signal<number[]>([]);
-  protected readonly bairros = carga(
-    (id: number | null) => (id ? this.catalogo.bairros(id) : of([] as Bairro[])),
-    () => this.cidadeId(),
-  );
-
   protected readonly original = carga<ImovelDetalhe | undefined, string | undefined>(
     (id) => (id ? this.imoveis.detalhe(Number(id)) : of(undefined)),
     () => this.id(),
@@ -754,15 +728,8 @@ export class ImovelFormPage {
   protected readonly nomeTipo = computed(
     () => this.tipos.valor()?.find((t) => t.id === this.tipoId())?.nome ?? '—',
   );
-  protected readonly nomeBairro = computed(
-    () => this.bairros.valor()?.find((b) => b.id === this.bairroId())?.nome ?? '',
-  );
 
   constructor() {
-    // Bairro é da cidade: trocou a cidade, escolhe o bairro de novo.
-    this.form.controls.cidadeId.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.form.controls.bairroId.setValue(null));
     effect(() => {
       const im = this.original.valor();
       if (im) {
@@ -800,9 +767,9 @@ export class ImovelFormPage {
       condominio: im.condominio ?? null,
       iptu: im.iptu ?? null,
       cep: im.localizacao.cep,
-      cidadeId: im.localizacao.cidadeId,
-      // Depois da cidade: a troca de cidade limpa o bairro.
-      bairroId: im.localizacao.bairroId,
+      cidade: im.localizacao.cidade,
+      uf: im.localizacao.uf,
+      bairro: im.localizacao.bairro,
       logradouro: im.localizacao.logradouro ?? '',
       numero: im.localizacao.numero ?? '',
       complemento: im.localizacao.complemento ?? '',
@@ -820,7 +787,7 @@ export class ImovelFormPage {
   private camposDoPasso(p: number): string[] {
     return [
       ['tipoId', 'titulo', 'descricao', 'precoVenda', 'valorAluguel', 'condominio', 'iptu'],
-      ['cep', 'cidadeId', 'bairroId', 'logradouro'],
+      ['cep', 'cidade', 'uf', 'bairro', 'logradouro'],
       ['areaTotal', 'areaConstruida', 'quartos', 'suites', 'banheiros', 'vagas'],
       [],
       [],
@@ -865,27 +832,6 @@ export class ImovelFormPage {
     this.selecionadas.update((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   }
 
-  protected adicionarBairro(): void {
-    const cidade = this.cidadeId();
-    const nome = this.novoBairro.value.trim();
-    if (!cidade || !nome) {
-      return;
-    }
-    this.catalogo.criarBairro(cidade, nome).subscribe({
-      next: (b) => {
-        this.bairros.definir(
-          [...(this.bairros.valor() ?? []).filter((x) => x.id !== b.id), b].sort((a, c) =>
-            a.nome.localeCompare(c.nome),
-          ),
-        );
-        this.form.controls.bairroId.setValue(b.id);
-        this.novoBairro.reset();
-        this.toast.sucesso(`Bairro "${b.nome}" adicionado.`);
-      },
-      error: (e: unknown) => this.toast.erro(mensagemDeErro(e)),
-    });
-  }
-
   protected definirCapa(img: ImagemImovel): void {
     const id = this.original.valor()?.id;
     if (!id) {
@@ -917,7 +863,16 @@ export class ImovelFormPage {
     });
   }
 
-  private requisicao(): ImovelRequest {
+  /** Cidade e bairro digitados: o backend reaproveita os que já existem (sem acento e sem caixa). */
+  private bairroDigitado(): Observable<number> {
+    const v = this.form.getRawValue();
+    return this.catalogo.criarCidade(v.cidade.trim(), v.uf).pipe(
+      switchMap((c) => this.catalogo.criarBairro(c.id, v.bairro.trim())),
+      map((b) => b.id),
+    );
+  }
+
+  private requisicao(bairroId: number): ImovelRequest {
     const v = this.form.getRawValue();
     const opcional = (n: number | null) => (n === null ? undefined : Number(n));
     return {
@@ -931,7 +886,7 @@ export class ImovelFormPage {
       condominio: opcional(v.condominio),
       iptu: opcional(v.iptu),
       cep: somenteDigitos(v.cep),
-      bairroId: Number(v.bairroId),
+      bairroId,
       logradouro: v.logradouro.trim(),
       numero: v.numero.trim() || undefined,
       complemento: v.complemento.trim() || undefined,
@@ -958,9 +913,15 @@ export class ImovelFormPage {
     this.salvando.set(enviar ? 'enviar' : 'rascunho');
 
     const idExistente = original?.id ?? this.idCriado;
-    const salvarDados: Observable<ImovelDetalhe> = idExistente
-      ? this.imoveis.editar(idExistente, this.requisicao())
-      : this.imoveis.criar(this.requisicao()).pipe(tap((im) => (this.idCriado = im.id)));
+    const salvarDados: Observable<ImovelDetalhe> = this.bairroDigitado().pipe(
+      switchMap((bairroId) =>
+        idExistente
+          ? this.imoveis.editar(idExistente, this.requisicao(bairroId))
+          : this.imoveis
+              .criar(this.requisicao(bairroId))
+              .pipe(tap((im) => (this.idCriado = im.id))),
+      ),
+    );
     salvarDados
       .pipe(
         switchMap((im) => {

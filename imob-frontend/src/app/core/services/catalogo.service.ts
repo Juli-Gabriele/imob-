@@ -17,10 +17,6 @@ export class CatalogoService {
     .get<ItemCatalogo[]>('/catalog/features')
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
-  private readonly cidades$ = this.api
-    .get<Page<Cidade>>('/catalog/cities', { size: 100, sort: 'nome,asc' })
-    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
-
   tipos(): Observable<ItemCatalogo[]> {
     return this.tipos$;
   }
@@ -29,8 +25,13 @@ export class CatalogoService {
     return this.caracteristicas$;
   }
 
+  /** Sem cache: os usuários podem cadastrar cidades novas. */
   cidades(): Observable<Page<Cidade>> {
-    return this.cidades$;
+    return this.api.get<Page<Cidade>>('/catalog/cities', { size: 1000, sort: 'nome,asc' });
+  }
+
+  criarCidade(nome: string, uf: string): Observable<Cidade> {
+    return this.api.post<Cidade>('/catalog/cities', { nome, uf });
   }
 
   bairros(cidadeId: number): Observable<Bairro[]> {

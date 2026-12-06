@@ -6,7 +6,7 @@ export interface ItemCatalogo {
 
 export interface Cidade {
   id: number;
-  codigoIbge: number;
+  codigoIbge?: number | null;
   nome: string;
   uf: string;
 }
