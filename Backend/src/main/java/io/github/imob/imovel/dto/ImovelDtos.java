@@ -92,11 +92,14 @@ public final class ImovelDtos {
     public record ImagemRequest(@Min(0) Integer ordem, Boolean capa) {
     }
 
-    /** Filtros da busca pública. Faixa de preço vale para a finalidade escolhida. */
+    /**
+     * Filtros da busca pública. Faixa de preço vale para a finalidade escolhida.
+     * {@code cidade} e {@code bairro} são texto digitado: busca parcial, sem acento.
+     */
     public record FiltroBusca(Finalidade finalidade, Long tipoId, Long cidadeId, Long bairroId,
                               BigDecimal precoMin, BigDecimal precoMax, Integer quartosMin, Integer banheirosMin,
                               Integer vagasMin, BigDecimal areaMin, BigDecimal areaMax, List<Long> caracteristicas,
-                              String q) {
+                              String q, String cidade, String bairro) {
     }
 
     public record LocalizacaoResponse(String cep, String uf, Long cidadeId, String cidade, Long bairroId, String bairro,

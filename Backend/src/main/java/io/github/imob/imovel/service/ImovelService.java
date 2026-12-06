@@ -418,7 +418,7 @@ public class ImovelService {
     @Transactional(readOnly = true)
     public List<Imovel> publicadosPara(Finalidade finalidade, Set<Long> cidadeIds) {
         FiltroBusca filtro = new FiltroBusca(finalidade, null, null, null, null, null, null, null, null, null, null,
-                null, null);
+                null, null, null, null);
         Specification<Imovel> spec = ImovelSpecifications.busca(filtro);
         if (cidadeIds != null && !cidadeIds.isEmpty()) {
             spec = spec.and((root, q, cb) -> root.get("bairro").get("cidade").get("id").in(cidadeIds));

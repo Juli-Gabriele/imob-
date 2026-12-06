@@ -6,6 +6,7 @@ import io.github.imob.imovel.model.Finalidade;
 import io.github.imob.imovel.model.Imovel;
 import io.github.imob.imovel.model.StatusAprovacao;
 import io.github.imob.imovel.model.StatusDisponibilidade;
+import io.github.imob.shared.persistence.Textos;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
@@ -36,6 +37,13 @@ public final class ImovelSpecifications {
             }
             if (f.cidadeId() != null) {
                 p.add(cb.equal(root.get("bairro").get("cidade").get("id"), f.cidadeId()));
+            }
+            if (f.cidade() != null && !f.cidade().isBlank()) {
+                p.add(cb.like(root.get("bairro").get("cidade").get("nomeNormalizado"),
+                        "%" + Textos.normalizar(f.cidade()) + "%"));
+            }
+            if (f.bairro() != null && !f.bairro().isBlank()) {
+                p.add(cb.like(root.get("bairro").get("nomeNormalizado"), "%" + Textos.normalizar(f.bairro()) + "%"));
             }
             if (f.precoMin() != null || f.precoMax() != null) {
                 p.add(faixaPreco(root, cb, f.finalidade(), f.precoMin(), f.precoMax()));
