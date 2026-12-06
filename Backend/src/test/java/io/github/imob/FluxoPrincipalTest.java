@@ -157,6 +157,7 @@ class FluxoPrincipalTest {
         chamar(HttpMethod.POST, "/api/v1/proposals", cliente, """
                 {"propertyId":%d,"tipo":"ALUGUEL","valor":3100}
                 """.formatted(imovelId), 409); // 1 em andamento por imóvel e tipo
+        chamar(HttpMethod.PATCH, "/api/v1/proposals/" + propostaId + "/accept", dono, null, 409); // ainda ENVIADA
         chamar(HttpMethod.PATCH, "/api/v1/proposals/" + propostaId + "/forward", rita, null, 200);
         JsonNode vistaPeloDono = chamar(HttpMethod.GET, "/api/v1/proposals/" + propostaId, dono, null, 200);
         assertThat(vistaPeloDono.get("proposta").has("clienteContato")).isFalse(); // RN22
