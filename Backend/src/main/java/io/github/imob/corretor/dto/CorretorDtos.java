@@ -1,6 +1,7 @@
 package io.github.imob.corretor.dto;
 
 import io.github.imob.shared.validation.CPF;
+import io.github.imob.shared.web.ContatoWhatsapp;
 import io.github.imob.shared.validation.Telefone;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -26,5 +27,10 @@ public final class CorretorDtos {
 
     public record CorretorResponse(String nome, String cpf, String telefone, String creci, String creciUf,
                                    boolean disponivel) {
+    }
+
+    /** Corretor com o link de WhatsApp, para o cliente escolher com quem falar. */
+    public record CorretorContatoResponse(Long id, String nome, String creci, String creciUf,
+                                          ContatoWhatsapp whatsapp) {
     }
 }

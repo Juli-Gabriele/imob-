@@ -1,5 +1,6 @@
 package io.github.imob.corretor.service;
 
+import io.github.imob.corretor.dto.CorretorDtos.CorretorContatoResponse;
 import io.github.imob.corretor.dto.CorretorDtos.CorretorResponse;
 import io.github.imob.corretor.dto.CorretorDtos.EditarCorretorRequest;
 import io.github.imob.corretor.dto.CorretorDtos.PerfilCorretorRequest;
@@ -10,6 +11,7 @@ import io.github.imob.shared.exception.ConflitoException;
 import io.github.imob.shared.exception.NaoEncontradoException;
 import io.github.imob.shared.exception.RegraNegocioException;
 import io.github.imob.shared.persistence.Textos;
+import io.github.imob.shared.web.ContatoWhatsapp;
 import io.github.imob.usuario.model.Papel;
 import io.github.imob.usuario.model.StatusConta;
 import io.github.imob.usuario.model.Usuario;
@@ -18,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Perfil de corretor (seção 2.6). Criado no auto-cadastro ou pelo admin; CPF e CRECI são obrigatórios e únicos. */
@@ -27,6 +30,16 @@ public class CorretorService {
 
     private final CorretorRepository repository;
     private final CorretorMapper mapper;
+
+    /** Corretores com conta ativa e o link de WhatsApp de cada um. */
+    @Transactional(readOnly = true)
+    public List<CorretorContatoResponse> contatos() {
+        return repository.findByUsuarioStatusOrderByNomeAsc(StatusConta.ATIVA).stream()
+                .map(c -> new CorretorContatoResponse(c.getId(), c.getNome(), c.getCreci(), c.getCreciUf(),
+                        ContatoWhatsapp.de(Papel.CORRETOR, c.getNome(), c.getTelefone(),
+                                "Olá, " + c.getNome() + "! Vim pelo Imob+ e gostaria de falar com um corretor.")))
+                .toList();
+    }
 
     @Transactional
     public Corretor criar(Usuario usuario, PerfilCorretorRequest dados) {
