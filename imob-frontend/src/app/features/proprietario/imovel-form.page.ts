@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,6 +39,7 @@ import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { somenteDigitos } from '../../shared/validators/documentos';
 import { cepValidator } from '../../shared/validators/validators';
 import { carga } from '../../shared/utils/carga';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 const PASSOS = ['Dados básicos', 'Localização', 'Detalhes', 'Fotos', 'Revisão'] as const;
 const UFS =
@@ -49,6 +51,8 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
   selector: 'app-imovel-form-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     ReactiveFormsModule,
     LucideAngularModule,
     ButtonComponent,
@@ -395,7 +399,7 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                 <ul class="atuais">
                   @for (img of imagensAtuais(); track img.id) {
                     <li [class.capa]="img.capa">
-                      <img [src]="img.url" alt="" />
+                      <img [src]="img.url | foto | async" alt="" />
                       <div class="atuais__acoes">
                         @if (img.capa) {
                           <span class="selo-capa">Capa</span>

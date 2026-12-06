@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, MessageCircle, Plus } from 'lucide-angular';
@@ -22,11 +23,14 @@ import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { StatusLabelPipe } from '../../shared/pipes/status-label.pipe';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 @Component({
   selector: 'app-meus-imoveis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     RouterLink,
     LucideAngularModule,
     ButtonComponent,
@@ -63,7 +67,7 @@ import { executarAcao } from '../../shared/utils/acao';
         <a tabela-vazia appButton routerLink="/proprietario/imoveis/novo">Cadastrar imóvel</a>
         <ng-template appCelula="imovel" let-im>
           <div class="imovel">
-            <img [src]="im.capaUrl" alt="" />
+            <img [src]="im.capaUrl | foto | async" alt="" />
             <div>
               <strong>{{ im.titulo }}</strong>
               <span class="sub">{{ im.bairro }}, {{ im.cidade }} · {{ im.tipo }}</span>

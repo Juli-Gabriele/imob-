@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable, map, of } from 'rxjs';
@@ -20,11 +21,14 @@ import { AreaPipe } from '../../shared/pipes/area.pipe';
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 @Component({
   selector: 'app-imoveis-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     RouterLink,
     ButtonComponent,
     EmptyStateComponent,
@@ -64,7 +68,7 @@ import { executarAcao } from '../../shared/utils/acao';
         <ul class="lista">
           @for (im of p.content; track im.id) {
             <li class="card item">
-              <img [src]="im.capaUrl" alt="" />
+              <img [src]="im.capaUrl | foto | async" alt="" />
               <div class="info">
                 <strong>{{ im.titulo }}</strong>
                 <span class="muted"

@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Building2, ClipboardList, Handshake, LucideAngularModule, Users } from 'lucide-angular';
@@ -12,11 +13,14 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { carga } from '../../shared/utils/carga';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 @Component({
   selector: 'app-admin-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     RouterLink,
     LucideAngularModule,
     BarChartComponent,
@@ -71,7 +75,7 @@ import { carga } from '../../shared/utils/carga';
             <ul class="lista">
               @for (im of pendentes.valor()?.content; track im.id) {
                 <li>
-                  <img [src]="im.capaUrl" alt="" />
+                  <img [src]="im.capaUrl | foto | async" alt="" />
                   <span class="texto">
                     <strong>{{ im.titulo }}</strong>
                     <span class="muted">{{ im.bairro }}, {{ im.cidade }}</span>

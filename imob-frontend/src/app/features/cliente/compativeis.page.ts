@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Check, CircleAlert, LucideAngularModule, X } from 'lucide-angular';
@@ -13,6 +14,7 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
 import { Criterio, Page, Recomendacao } from '../../shared/models';
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { carga } from '../../shared/utils/carga';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 const NOMES_CRITERIO: Record<Criterio, string> = {
   PRECO: 'Preço',
@@ -29,6 +31,8 @@ const NOMES_CRITERIO: Record<Criterio, string> = {
   selector: 'app-compativeis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     RouterLink,
     LucideAngularModule,
     ButtonComponent,
@@ -69,7 +73,11 @@ const NOMES_CRITERIO: Record<Criterio, string> = {
           @for (r of p.content; track r.imovel.id) {
             <li class="card item">
               <a class="foto" [routerLink]="['/imoveis', r.imovel.id]">
-                <img [src]="r.imovel.capaUrl" [alt]="r.imovel.titulo" loading="lazy" />
+                <img
+                  [src]="r.imovel.capaUrl | foto | async"
+                  [alt]="r.imovel.titulo"
+                  loading="lazy"
+                />
               </a>
               <div class="info">
                 <a class="link titulo" [routerLink]="['/imoveis', r.imovel.id]">{{

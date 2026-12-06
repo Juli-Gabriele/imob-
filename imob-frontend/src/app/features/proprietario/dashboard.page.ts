@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -21,11 +22,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { carga } from '../../shared/utils/carga';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 @Component({
   selector: 'app-proprietario-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     RouterLink,
     LucideAngularModule,
     ButtonComponent,
@@ -157,7 +161,7 @@ import { carga } from '../../shared/utils/carga';
           <ul class="imoveis">
             @for (im of imoveis.valor()?.content?.slice(0, 5); track im.id) {
               <li>
-                <img [src]="im.capaUrl" alt="" />
+                <img [src]="im.capaUrl | foto | async" alt="" />
                 <div class="texto">
                   <strong>{{ im.titulo }}</strong>
                   <span class="muted">{{ im.bairro }}, {{ im.cidade }}</span>

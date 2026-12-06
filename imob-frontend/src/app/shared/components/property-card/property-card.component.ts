@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BedDouble, Car, Heart, LucideAngularModule, MapPin, Ruler } from 'lucide-angular';
@@ -6,11 +7,20 @@ import { ImovelResumo } from '../../models';
 import { AreaPipe } from '../../pipes/area.pipe';
 import { MoedaBrlPipe } from '../../pipes/moeda-brl.pipe';
 import { ButtonComponent } from '../button/button.component';
+import { FotoPipe } from '../../pipes/foto.pipe';
 
 @Component({
   selector: 'app-property-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideAngularModule, MoedaBrlPipe, AreaPipe, ButtonComponent],
+  imports: [
+    AsyncPipe,
+    FotoPipe,
+    RouterLink,
+    LucideAngularModule,
+    MoedaBrlPipe,
+    AreaPipe,
+    ButtonComponent,
+  ],
   templateUrl: './property-card.component.html',
   styleUrl: './property-card.component.css',
 })

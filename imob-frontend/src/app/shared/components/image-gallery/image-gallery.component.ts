@@ -1,7 +1,9 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { ChevronLeft, ChevronRight, Expand, LucideAngularModule } from 'lucide-angular';
 
 import { ModalComponent } from '../modal/modal.component';
+import { FotoPipe } from '../../pipes/foto.pipe';
 
 export interface ImagemGaleria {
   url: string;
@@ -11,12 +13,12 @@ export interface ImagemGaleria {
 @Component({
   selector: 'app-image-gallery',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, ModalComponent],
+  imports: [AsyncPipe, FotoPipe, LucideAngularModule, ModalComponent],
   template: `
     @if (imagens().length) {
       <div class="galeria" (keydown.arrowleft)="anterior()" (keydown.arrowright)="proxima()">
         <div class="principal">
-          <img [src]="atual().url" [alt]="atual().alt" width="960" height="640" />
+          <img [src]="atual().url | foto | async" [alt]="atual().alt" width="960" height="640" />
           <button
             type="button"
             class="ampliar"
@@ -59,7 +61,13 @@ export interface ImagemGaleria {
                   [attr.aria-label]="'Mostrar foto ' + (i + 1)"
                   (click)="indice.set(i)"
                 >
-                  <img [src]="img.url" alt="" loading="lazy" width="120" height="80" />
+                  <img
+                    [src]="img.url | foto | async"
+                    alt=""
+                    loading="lazy"
+                    width="120"
+                    height="80"
+                  />
                 </button>
               </li>
             }
@@ -73,7 +81,7 @@ export interface ImagemGaleria {
         [(aberto)]="ampliada"
       >
         <div class="ampliada" (keydown.arrowleft)="anterior()" (keydown.arrowright)="proxima()">
-          <img [src]="atual().url" [alt]="atual().alt" />
+          <img [src]="atual().url | foto | async" [alt]="atual().alt" />
           @if (imagens().length > 1) {
             <div class="navegar">
               <button

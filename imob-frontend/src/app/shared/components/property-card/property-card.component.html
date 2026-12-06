@@ -2,7 +2,7 @@
   <div class="foto">
     @if (imovel().capaUrl; as capa) {
       <img
-        [src]="capa"
+        [src]="capa | foto | async"
         [alt]="'Foto do imóvel: ' + imovel().titulo"
         loading="lazy"
         width="480"

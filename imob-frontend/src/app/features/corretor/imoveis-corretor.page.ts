@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -19,6 +20,7 @@ import { Finalidade, ImovelResumo, StatusDisponibilidade } from '../../shared/mo
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
+import { FotoPipe } from '../../shared/pipes/foto.pipe';
 
 interface OpcaoSituacao {
   finalidade: Finalidade;
@@ -32,6 +34,8 @@ interface OpcaoSituacao {
   selector: 'app-imoveis-corretor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AsyncPipe,
+    FotoPipe,
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
@@ -94,7 +98,7 @@ interface OpcaoSituacao {
       >
         <ng-template appCelula="imovel" let-im>
           <div class="imovel">
-            <img [src]="im.capaUrl" alt="" />
+            <img [src]="im.capaUrl | foto | async" alt="" />
             <div>
               <a class="link" [routerLink]="['/imoveis', im.id]">{{ im.titulo }}</a>
               <span class="sub">{{ im.bairro }}, {{ im.cidade }} · {{ im.tipo }}</span>
