@@ -87,6 +87,9 @@ export interface FiltroImoveis {
   tipoId?: number;
   cidadeId?: number;
   bairroId?: number;
+  /** Texto digitado: busca parcial, sem acento. */
+  cidade?: string;
+  bairro?: string;
   precoMin?: number;
   precoMax?: number;
   quartosMin?: number;

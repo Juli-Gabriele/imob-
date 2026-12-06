@@ -13,21 +13,25 @@
 
   <div class="campo">
     <label for="filtro-cidade">Cidade</label>
-    <app-select
-      inputId="filtro-cidade"
-      [opcoes]="opcoesCidades()"
-      placeholder="Todas"
-      formControlName="cidadeId"
+    <input
+      id="filtro-cidade"
+      class="input"
+      type="search"
+      placeholder="Digite a cidade"
+      autocomplete="off"
+      formControlName="cidade"
     />
   </div>
 
   <div class="campo">
     <label for="filtro-bairro">Bairro</label>
-    <app-select
-      inputId="filtro-bairro"
-      [opcoes]="opcoesBairros()"
-      placeholder="Todos"
-      formControlName="bairroId"
+    <input
+      id="filtro-bairro"
+      class="input"
+      type="search"
+      placeholder="Digite o bairro"
+      autocomplete="off"
+      formControlName="bairro"
     />
   </div>
 

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, Search } from 'lucide-angular';
 
-import { Cidade, Finalidade, FiltroImoveis, ItemCatalogo, Opcao } from '../../models';
+import { Finalidade, FiltroImoveis, ItemCatalogo, Opcao } from '../../models';
 import { ButtonComponent } from '../button/button.component';
 import { SelectComponent } from '../select/select.component';
 
@@ -29,11 +29,13 @@ import { SelectComponent } from '../select/select.component';
       </div>
       <div class="campo">
         <label for="busca-cidade">Localização</label>
-        <app-select
-          inputId="busca-cidade"
-          [opcoes]="opcoesCidades()"
-          placeholder="Todas as cidades"
-          formControlName="cidadeId"
+        <input
+          id="busca-cidade"
+          class="input"
+          type="search"
+          placeholder="Digite a cidade"
+          autocomplete="off"
+          formControlName="cidade"
         />
       </div>
       <div class="campo">
@@ -112,7 +114,6 @@ import { SelectComponent } from '../select/select.component';
   `,
 })
 export class SearchBarComponent {
-  readonly cidades = input<Cidade[]>([]);
   readonly tipos = input<ItemCatalogo[]>([]);
   readonly buscar = output<FiltroImoveis>();
 
@@ -121,7 +122,7 @@ export class SearchBarComponent {
 
   protected readonly form = this.fb.group({
     finalidade: this.fb.control<Finalidade | null>(null),
-    cidadeId: this.fb.control<number | null>(null),
+    cidade: this.fb.control(''),
     tipoId: this.fb.control<number | null>(null),
     precoMax: this.fb.control<number | null>(null),
     quartosMin: this.fb.control<number | null>(null),
@@ -135,9 +136,6 @@ export class SearchBarComponent {
     value: n,
     label: `${n}+`,
   }));
-  protected readonly opcoesCidades = computed<Opcao<number>[]>(() =>
-    this.cidades().map((c) => ({ value: c.id, label: `${c.nome} - ${c.uf}` })),
-  );
   protected readonly opcoesTipos = computed<Opcao<number>[]>(() =>
     this.tipos().map((t) => ({ value: t.id, label: t.nome })),
   );
@@ -146,7 +144,7 @@ export class SearchBarComponent {
     const v = this.form.getRawValue();
     const filtro: FiltroImoveis = {
       finalidade: v.finalidade ?? undefined,
-      cidadeId: v.cidadeId ?? undefined,
+      cidade: v.cidade.trim() || undefined,
       tipoId: v.tipoId ?? undefined,
       precoMax: v.precoMax ?? undefined,
       quartosMin: v.quartosMin ?? undefined,

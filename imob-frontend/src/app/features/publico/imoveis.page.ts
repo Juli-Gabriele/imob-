@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { LucideAngularModule, SlidersHorizontal, X } from 'lucide-angular';
-import { map, of } from 'rxjs';
 
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { FavoritarService } from '../../core/services/favoritar.service';
@@ -19,8 +18,6 @@ import { carga } from '../../shared/utils/carga';
 
 const NUMERICOS = [
   'tipoId',
-  'cidadeId',
-  'bairroId',
   'precoMin',
   'precoMax',
   'quartosMin',
@@ -55,8 +52,11 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
   if (caracteristicas.length) {
     f.caracteristicas = caracteristicas;
   }
-  if (q.get('q')) {
-    f.q = q.get('q') ?? undefined;
+  for (const chave of ['q', 'cidade', 'bairro'] as const) {
+    const texto = q.get(chave)?.trim();
+    if (texto) {
+      f[chave] = texto;
+    }
   }
   return f;
 }
@@ -101,12 +101,9 @@ function filtroDaUrl(q: ParamMap, finalidadeFixa?: Finalidade): FiltroImoveis {
         </div>
         <app-property-filters
           [valores]="filtro()"
-          [cidades]="cidades()"
-          [bairros]="bairros.valor() ?? []"
           [tipos]="tipos.valor() ?? []"
           [caracteristicas]="caracteristicas.valor() ?? []"
           [finalidadeFixa]="!!finalidade()"
-          (cidadeMudou)="cidadeSelecionada.set($event)"
           (aplicar)="aplicar($event)"
         />
       </aside>
@@ -334,24 +331,11 @@ export class ImoveisPage {
     (p) => this.imoveis.buscar(p.filtro, { page: p.pagina, size: 12, sort: p.ordenacao }),
     () => ({ filtro: this.filtro(), pagina: this.pagina(), ordenacao: this.ordenacao() }),
   );
-  private readonly listaCidades = carga(() => this.catalogo.cidades().pipe(map((p) => p.content)));
-  protected readonly cidades = computed(() => this.listaCidades.valor() ?? []);
   protected readonly tipos = carga(() => this.catalogo.tipos());
   protected readonly caracteristicas = carga(() => this.catalogo.caracteristicas());
 
-  protected readonly cidadeSelecionada = signal<number | null | undefined>(undefined);
-  private readonly cidadeDosBairros = computed(() => {
-    const escolhida = this.cidadeSelecionada();
-    return escolhida === undefined ? (this.filtro().cidadeId ?? null) : escolhida;
-  });
-  protected readonly bairros = carga(
-    (id: number | null) => (id ? this.catalogo.bairros(id) : of([])),
-    () => this.cidadeDosBairros(),
-  );
-
   protected aplicar(filtro: FiltroImoveis): void {
     this.filtrosAbertos.set(false);
-    this.cidadeSelecionada.set(undefined);
     const { finalidade, ...resto } = filtro;
     const queryParams: Record<string, unknown> = {
       ...resto,

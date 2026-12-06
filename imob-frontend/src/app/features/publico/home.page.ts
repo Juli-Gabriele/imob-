@@ -59,12 +59,7 @@ const FOTO_ALUGAR =
           Compare imóveis para comprar ou alugar, agende visitas, envie propostas e acompanhe tudo
           num só lugar, com a ajuda de corretores credenciados.
         </p>
-        <app-search-bar
-          class="hero__busca"
-          [cidades]="cidades()"
-          [tipos]="tipos()"
-          (buscar)="buscar($event)"
-        />
+        <app-search-bar class="hero__busca" [tipos]="tipos()" (buscar)="buscar($event)" />
         <ul class="numeros" aria-label="A Imob+ em números">
           <li>
             <strong>{{ totalImoveis() }}+</strong> imóveis publicados
