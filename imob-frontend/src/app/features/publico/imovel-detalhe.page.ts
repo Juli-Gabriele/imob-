@@ -20,7 +20,6 @@ import { of } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { mensagemDeErro } from '../../core/http/erros';
-import { MensagemService } from '../../core/services/comunicacao.service';
 import { FavoritarService } from '../../core/services/favoritar.service';
 import { ImovelService } from '../../core/services/imovel.service';
 import { PropostaService, VisitaService } from '../../core/services/negocio.service';
@@ -218,7 +217,6 @@ function hojeMais(dias: number): string {
                     type="button"
                     variante="contorno"
                     [bloco]="true"
-                    [carregando]="iniciandoConversa()"
                     (click)="conversar()"
                   >
                     <lucide-icon [img]="i.MessageSquare" [size]="18" aria-hidden="true" /> Falar com
@@ -676,7 +674,6 @@ export class ImovelDetalhePage {
   private readonly imoveis = inject(ImovelService);
   private readonly visitas = inject(VisitaService);
   private readonly propostas = inject(PropostaService);
-  private readonly mensagens = inject(MensagemService);
   private readonly toast = inject(NotificationToastService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -725,7 +722,6 @@ export class ImovelDetalhePage {
   protected readonly visitaAberta = signal(false);
   protected readonly propostaAberta = signal(false);
   protected readonly enviando = signal(false);
-  protected readonly iniciandoConversa = signal(false);
   protected readonly dataVisita = signal('');
 
   protected readonly formVisita = this.fb.group({
@@ -870,16 +866,6 @@ export class ImovelDetalhePage {
     if (!this.exigirLogin()) {
       return;
     }
-    this.iniciandoConversa.set(true);
-    this.mensagens.iniciar({ propertyId: Number(this.id()) }).subscribe({
-      next: (c) => {
-        this.iniciandoConversa.set(false);
-        void this.router.navigate(['/cliente/mensagens'], { queryParams: { conversa: c.id } });
-      },
-      error: (e: unknown) => {
-        this.iniciandoConversa.set(false);
-        this.toast.erro(mensagemDeErro(e));
-      },
-    });
+    void this.router.navigate(['/cliente/mensagens']);
   }
 }

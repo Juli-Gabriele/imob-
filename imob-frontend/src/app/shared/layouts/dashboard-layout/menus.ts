@@ -47,7 +47,6 @@ export const MENUS: Readonly<Record<Papel, ItemMenu[]>> = {
     { label: 'Visitas', link: '/proprietario/visitas', icone: CalendarDays },
     { label: 'Propostas', link: '/proprietario/propostas', icone: FileText },
     { label: 'Negociações', link: '/proprietario/negociacoes', icone: Handshake },
-    { label: 'Mensagens', link: '/proprietario/mensagens', icone: MessageSquare },
     { label: 'Notificações', link: '/proprietario/notificacoes', icone: Bell },
     { label: 'Meu perfil', link: '/proprietario/perfil', icone: UserRound },
   ],

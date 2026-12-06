@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
-import { Conversa, Mensagem, Notificacao, Page } from '../../shared/models';
+import { Conversa, CorretorContato, Mensagem, Notificacao, Page } from '../../shared/models';
 import { ApiClient } from '../http/api.client';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +13,11 @@ export class MensagemService {
       page: pagina.page ?? 0,
       size: pagina.size ?? 50,
     });
+  }
+
+  /** Corretores ativos com o link de WhatsApp de cada um. */
+  corretores(): Observable<CorretorContato[]> {
+    return this.api.get<CorretorContato[]>('/brokers/contacts');
   }
 
   /** Cliente informa o imóvel; corretor informa o cliente. Devolve a conversa existente se já houver. */

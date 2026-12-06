@@ -9,13 +9,12 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule, MessageSquare } from 'lucide-angular';
 import { catchError, map, of } from 'rxjs';
 
 import { mensagemDeErro } from '../../core/http/erros';
 import { ClienteService } from '../../core/services/cliente.service';
-import { MensagemService } from '../../core/services/comunicacao.service';
 import { CorretorService } from '../../core/services/gestao.service';
 import { PropostaService, VisitaService } from '../../core/services/negocio.service';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
@@ -61,9 +60,11 @@ import { carga } from '../../shared/utils/carga';
           [subtitulo]="c.email"
           [migalhas]="[{ label: 'Clientes', link: '/corretor/clientes' }, { label: c.nome }]"
         >
-          <button appButton type="button" [carregando]="abrindoConversa()" (click)="conversar()">
-            <lucide-icon [img]="iconeMsg" [size]="18" aria-hidden="true" /> Enviar mensagem
-          </button>
+          @if (linkWhatsapp(c.telefone); as link) {
+            <a appButton [href]="link" target="_blank" rel="noopener">
+              <lucide-icon [img]="iconeMsg" [size]="18" aria-hidden="true" /> WhatsApp
+            </a>
+          }
         </app-page-header>
 
         <div class="duas">
@@ -248,11 +249,9 @@ export class ClienteDetalhePage {
 
   private readonly corretor = inject(CorretorService);
   private readonly clienteService = inject(ClienteService);
-  private readonly mensagens = inject(MensagemService);
   private readonly visitaService = inject(VisitaService);
   private readonly propostaService = inject(PropostaService);
   private readonly toast = inject(NotificationToastService);
-  private readonly router = inject(Router);
 
   protected readonly iconeMsg = MessageSquare;
   private readonly clienteId = computed(() => Number(this.id()));
@@ -289,7 +288,6 @@ export class ClienteDetalhePage {
 
   protected readonly observacoes = new FormControl('', { nonNullable: true });
   protected readonly salvandoObs = signal(false);
-  protected readonly abrindoConversa = signal(false);
 
   constructor() {
     effect(() => {
@@ -316,17 +314,12 @@ export class ClienteDetalhePage {
     });
   }
 
-  protected conversar(): void {
-    this.abrindoConversa.set(true);
-    this.mensagens.iniciar({ clientId: this.clienteId() }).subscribe({
-      next: (c) => {
-        this.abrindoConversa.set(false);
-        void this.router.navigate(['/corretor/mensagens'], { queryParams: { conversa: c.id } });
-      },
-      error: (e: unknown) => {
-        this.abrindoConversa.set(false);
-        this.toast.erro(mensagemDeErro(e));
-      },
-    });
+  /** Link do WhatsApp do cliente; sem telefone válido, não mostra o botão. */
+  protected linkWhatsapp(telefone?: string | null): string | null {
+    const digitos = (telefone ?? '').replace(/\D/g, '');
+    if (digitos.length < 10 || digitos.length > 11) {
+      return null;
+    }
+    return `https://wa.me/55${digitos}`;
   }
 }

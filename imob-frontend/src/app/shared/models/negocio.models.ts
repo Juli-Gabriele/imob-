@@ -214,6 +214,15 @@ export interface ContatoWhatsapp {
   link?: string;
 }
 
+/** Corretor com o link de WhatsApp, na aba "Falar com um corretor". */
+export interface CorretorContato {
+  id: number;
+  nome: string;
+  creci: string;
+  creciUf: string;
+  whatsapp: ContatoWhatsapp;
+}
+
 export interface Conversa {
   id: number;
   clienteId: number;

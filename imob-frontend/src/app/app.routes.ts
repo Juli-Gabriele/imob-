@@ -185,7 +185,6 @@ export const routes: Routes = [
       { path: 'visitas', title: 'Visitas | Imob+', loadComponent: comum.visitas },
       { path: 'propostas', title: 'Propostas | Imob+', loadComponent: comum.propostas },
       { path: 'negociacoes', title: 'Negociações | Imob+', loadComponent: comum.negociacoes },
-      { path: 'mensagens', title: 'Mensagens | Imob+', loadComponent: comum.mensagens },
       { path: 'notificacoes', title: 'Notificações | Imob+', loadComponent: comum.notificacoes },
       { path: 'perfil', title: 'Meu perfil | Imob+', loadComponent: comum.perfil },
     ],
