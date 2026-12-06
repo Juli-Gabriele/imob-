@@ -178,9 +178,14 @@ export class AdminDashboardPage {
   protected readonly negociacoes = carga(() =>
     this.negociacaoService.listar({ status: 'EM_ANDAMENTO', size: 1 }),
   );
-  protected readonly relatorio = carga(() =>
-    this.admin.relatorio('properties', '2000-01-01', '2100-01-01'),
-  );
+  // O relatório aceita no máximo 12 meses: usa os últimos 11 meses até hoje.
+  protected readonly relatorio = carga(() => {
+    const hoje = new Date();
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - 11, 1);
+    const dia = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return this.admin.relatorio('properties', dia(inicio), dia(hoje));
+  });
   protected readonly auditoria = carga(() => this.admin.auditoria({ size: 6 }));
   protected readonly porAprovacao = computed(
     () => (this.relatorio.valor()?.['porAprovacao'] as Record<string, number> | undefined) ?? {},

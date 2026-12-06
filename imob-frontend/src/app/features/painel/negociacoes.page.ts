@@ -130,7 +130,18 @@ import { executarAcao } from '../../shared/utils/acao';
                     </button>
                   }
                   @if (podeConduzir(n)) {
-                    <button appButton type="button" tamanho="sm" (click)="abrirEtapa(n)">
+                    @if (n.etapa === 'DOCUMENTACAO') {
+                      <button appButton type="button" tamanho="sm" (click)="abrirConclusao(n)">
+                        Concluir negociação
+                      </button>
+                    }
+                    <button
+                      appButton
+                      type="button"
+                      tamanho="sm"
+                      [variante]="n.etapa === 'DOCUMENTACAO' ? 'secundario' : 'primario'"
+                      (click)="abrirEtapa(n)"
+                    >
                       Mudar etapa
                     </button>
                     <button
@@ -224,6 +235,47 @@ import { executarAcao } from '../../shared/utils/acao';
           Voltar
         </button>
         <button appButton type="submit" form="form-etapa" [carregando]="salvando()">Salvar</button>
+      </ng-container>
+    </app-modal>
+
+    <app-modal titulo="Concluir negociação" tamanho="sm" [(aberto)]="conclusaoAberta">
+      <form id="form-conclusao" class="stack" [formGroup]="formConclusao" (ngSubmit)="concluir()">
+        <p class="muted">
+          O imóvel passa a constar como {{ emEdicao()?.tipo === 'COMPRA' ? 'vendido' : 'alugado' }}
+          e sai da busca. Cliente e proprietário são avisados.
+        </p>
+        <app-form-field
+          label="Valor final (R$)"
+          fieldId="neg-valor"
+          [control]="formConclusao.controls.valorFinal"
+          [obrigatorio]="true"
+        >
+          <input
+            id="neg-valor"
+            class="input"
+            type="number"
+            min="1"
+            step="0.01"
+            inputmode="decimal"
+            formControlName="valorFinal"
+          />
+        </app-form-field>
+        <app-form-field label="Observação" fieldId="neg-conc-obs">
+          <textarea
+            id="neg-conc-obs"
+            class="textarea"
+            rows="3"
+            formControlName="observacao"
+          ></textarea>
+        </app-form-field>
+      </form>
+      <ng-container modal-rodape>
+        <button appButton type="button" variante="fantasma" (click)="conclusaoAberta.set(false)">
+          Voltar
+        </button>
+        <button appButton type="submit" form="form-conclusao" [carregando]="salvando()">
+          Concluir
+        </button>
       </ng-container>
     </app-modal>
   `,
@@ -403,6 +455,11 @@ export class NegociacoesPage {
     observacao: ['', Validators.required],
   });
   protected readonly formNota = this.fb.group({ observacao: ['', Validators.required] });
+  protected readonly conclusaoAberta = signal(false);
+  protected readonly formConclusao = this.fb.group({
+    valorFinal: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
+    observacao: [''],
+  });
 
   protected indice(e: EtapaNegociacao): number {
     return ETAPAS_NEGOCIACAO.indexOf(e);
@@ -477,6 +534,26 @@ export class NegociacoesPage {
       this.negociacoes.mudarEtapa(n.id, v.etapa, v.observacao),
       'Etapa atualizada. Cliente e proprietário foram avisados.',
       () => this.etapaAberta.set(false),
+    );
+  }
+
+  protected abrirConclusao(n: Negociacao): void {
+    this.emEdicao.set(n);
+    this.formConclusao.reset({ valorFinal: null, observacao: '' });
+    this.conclusaoAberta.set(true);
+  }
+
+  protected concluir(): void {
+    const n = this.emEdicao();
+    if (!n || this.formConclusao.invalid) {
+      this.formConclusao.markAllAsTouched();
+      return;
+    }
+    const v = this.formConclusao.getRawValue();
+    this.executar(
+      this.negociacoes.concluir(n.id, Number(v.valorFinal), v.observacao.trim() || undefined),
+      'Negociação concluída. Cliente e proprietário foram avisados.',
+      () => this.conclusaoAberta.set(false),
     );
   }
 

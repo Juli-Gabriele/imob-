@@ -85,7 +85,7 @@ const NOMES_CRITERIO: Record<Criterio, string> = {
                 }}</a>
                 <p class="muted">
                   {{ r.imovel.bairro }}, {{ r.imovel.cidade }} - {{ r.imovel.uf }} ·
-                  {{ r.imovel.quartos }} quartos
+                  {{ r.imovel.quartos }} {{ r.imovel.quartos === 1 ? 'quarto' : 'quartos' }}
                 </p>
                 <p class="preco">
                   {{

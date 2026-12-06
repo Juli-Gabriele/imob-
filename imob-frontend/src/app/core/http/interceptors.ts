@@ -13,8 +13,9 @@ function ehDaApi(req: HttpRequest<unknown>, apiUrl: string): boolean {
   return req.url.startsWith(apiUrl);
 }
 
+/** Chamadas de `/auth/*` vão sem token, menos o logout: o servidor exige login para sair. */
 function ehDeAuth(req: HttpRequest<unknown>, apiUrl: string): boolean {
-  return req.url.startsWith(`${apiUrl}/auth/`);
+  return req.url.startsWith(`${apiUrl}/auth/`) && !req.url.startsWith(`${apiUrl}/auth/logout`);
 }
 
 /** Num 401, renova a sessão uma vez e repete a requisição; se falhar, leva ao login preservando a URL. */
