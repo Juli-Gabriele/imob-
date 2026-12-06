@@ -129,6 +129,8 @@ export interface ImovelRequest {
   banheiros: number;
   vagas: number;
   caracteristicas?: number[];
+  /** Corretor que o proprietário escolheu para cuidar do imóvel. */
+  corretorId?: number;
 }
 
 export interface DisponibilidadeRequest {

@@ -23,6 +23,7 @@ import { Observable, concatMap, from, map, of, switchMap, tap, toArray } from 'r
 
 import { mensagemDeErro } from '../../core/http/erros';
 import { CatalogoService } from '../../core/services/catalogo.service';
+import { MensagemService } from '../../core/services/comunicacao.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { ImovelService } from '../../core/services/imovel.service';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
@@ -133,6 +134,22 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                   <input id="im-titulo" class="input" formControlName="titulo" maxlength="120" />
                 </app-form-field>
               </div>
+              <app-form-field
+                label="Corretor responsável"
+                fieldId="im-corretor"
+                [control]="form.controls.corretorId"
+                [obrigatorio]="true"
+                hint="O corretor que vai cuidar do seu imóvel: visitas, propostas e negociações."
+              >
+                <select id="im-corretor" class="native-select" formControlName="corretorId">
+                  <option [ngValue]="null" disabled>Selecione</option>
+                  @for (c of corretores.valor(); track c.id) {
+                    <option [ngValue]="c.id">
+                      {{ c.nome }} · CRECI {{ c.creci }}/{{ c.creciUf }}
+                    </option>
+                  }
+                </select>
+              </app-form-field>
               <app-form-field
                 label="Descrição"
                 fieldId="im-desc"
@@ -442,6 +459,10 @@ const num = (v: number | null = null, ...validadores: ValidatorFn[]) =>
                   <dd>{{ nomeTipo() }}</dd>
                 </div>
                 <div>
+                  <dt>Corretor responsável</dt>
+                  <dd>{{ nomeCorretor() }}</dd>
+                </div>
+                <div>
                   <dt>Finalidade</dt>
                   <dd>
                     {{ venda() && aluguel() ? 'Venda e aluguel' : venda() ? 'Venda' : 'Aluguel' }}
@@ -670,6 +691,7 @@ export class ImovelFormPage {
 
   private readonly catalogo = inject(CatalogoService);
   private readonly imoveis = inject(ImovelService);
+  private readonly mensagens = inject(MensagemService);
   private readonly toast = inject(NotificationToastService);
   private readonly confirmacao = inject(ConfirmDialogService);
   private readonly router = inject(Router);
@@ -683,9 +705,11 @@ export class ImovelFormPage {
 
   protected readonly tipos = carga(() => this.catalogo.tipos());
   protected readonly caracteristicas = carga(() => this.catalogo.caracteristicas());
+  protected readonly corretores = carga(() => this.mensagens.corretores());
 
   protected readonly form = this.fb.group({
     tipoId: num(null, Validators.required),
+    corretorId: num(null, Validators.required),
     titulo: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(120)]],
     descricao: ['', Validators.maxLength(4000)],
     venda: [true],
@@ -729,6 +753,12 @@ export class ImovelFormPage {
   protected readonly imagensAtuais = signal<ImagemImovel[]>([]);
   protected readonly novasFotos = signal<ArquivoSelecionado[]>([]);
 
+  private readonly corretorId = toSignal(this.form.controls.corretorId.valueChanges, {
+    initialValue: null,
+  });
+  protected readonly nomeCorretor = computed(
+    () => this.corretores.valor()?.find((c) => c.id === this.corretorId())?.nome ?? '—',
+  );
   protected readonly nomeTipo = computed(
     () => this.tipos.valor()?.find((t) => t.id === this.tipoId())?.nome ?? '—',
   );
@@ -762,6 +792,7 @@ export class ImovelFormPage {
   private preencher(im: ImovelDetalhe): void {
     this.form.patchValue({
       tipoId: im.tipo.id,
+      corretorId: im.corretorId ?? null,
       titulo: im.titulo,
       descricao: im.descricao ?? '',
       venda: im.venda,
@@ -790,7 +821,16 @@ export class ImovelFormPage {
 
   private camposDoPasso(p: number): string[] {
     return [
-      ['tipoId', 'titulo', 'descricao', 'precoVenda', 'valorAluguel', 'condominio', 'iptu'],
+      [
+        'tipoId',
+        'corretorId',
+        'titulo',
+        'descricao',
+        'precoVenda',
+        'valorAluguel',
+        'condominio',
+        'iptu',
+      ],
       ['cep', 'cidade', 'uf', 'bairro', 'logradouro'],
       ['areaTotal', 'areaConstruida', 'quartos', 'suites', 'banheiros', 'vagas'],
       [],
@@ -901,6 +941,7 @@ export class ImovelFormPage {
       banheiros: Number(v.banheiros ?? 0),
       vagas: Number(v.vagas ?? 0),
       caracteristicas: this.selecionadas(),
+      corretorId: v.corretorId === null ? undefined : Number(v.corretorId),
     };
   }
 

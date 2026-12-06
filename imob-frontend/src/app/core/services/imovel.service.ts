@@ -146,15 +146,16 @@ export class ImovelService {
       .pipe(map((p) => this.paginaComUrls(p)));
   }
 
+  /** O corretor responsável aprova o anúncio. */
   aprovar(id: number): Observable<ImovelDetalhe> {
     return this.api
-      .patch<ImovelDetalhe>(`/admin/properties/${id}/approve`)
+      .patch<ImovelDetalhe>(`/properties/${id}/approve`)
       .pipe(map((i) => this.detalheComUrls(i)));
   }
 
   rejeitar(id: number, motivo: string): Observable<ImovelDetalhe> {
     return this.api
-      .patch<ImovelDetalhe>(`/admin/properties/${id}/reject`, { motivo })
+      .patch<ImovelDetalhe>(`/properties/${id}/reject`, { motivo })
       .pipe(map((i) => this.detalheComUrls(i)));
   }
 

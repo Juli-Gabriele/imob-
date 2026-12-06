@@ -44,7 +44,7 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
           [icone]="i.Users"
         />
         <app-stat-card
-          rotulo="Imóveis aguardando aprovação"
+          rotulo="Imóveis em análise pelo corretor"
           [valor]="pendentes.valor()?.totalElements ?? '—'"
           [icone]="i.ClipboardList"
           tom="alerta"
@@ -66,8 +66,8 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
       <div class="duas">
         <section class="card stack">
           <div class="titulo-secao">
-            <h2 class="secao-titulo">Fila de aprovação</h2>
-            <a class="link" routerLink="/admin/imoveis">Revisar</a>
+            <h2 class="secao-titulo">Em análise pelo corretor</h2>
+            <a class="link" routerLink="/admin/imoveis">Ver imóveis</a>
           </div>
           @if (pendentes.carregando()) {
             <app-skeleton variante="texto" [linhas]="3" />
@@ -80,12 +80,10 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
                     <strong>{{ im.titulo }}</strong>
                     <span class="muted">{{ im.bairro }}, {{ im.cidade }}</span>
                   </span>
-                  <a appButton tamanho="sm" variante="contorno" routerLink="/admin/imoveis"
-                    >Revisar</a
-                  >
+                  <a appButton tamanho="sm" variante="contorno" routerLink="/admin/imoveis">Ver</a>
                 </li>
               } @empty {
-                <li class="muted">Nenhum imóvel aguardando revisão.</li>
+                <li class="muted">Nenhum imóvel em análise.</li>
               }
             </ul>
           }

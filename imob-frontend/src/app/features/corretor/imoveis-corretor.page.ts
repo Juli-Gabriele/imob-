@@ -3,7 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 
+import { mensagemDeErro } from '../../core/http/erros';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { ImovelService } from '../../core/services/imovel.service';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
@@ -51,7 +54,7 @@ interface OpcaoSituacao {
     <div class="painel-pagina">
       <app-page-header
         titulo="Imóveis sob sua responsabilidade"
-        subtitulo="Atualize a situação de cada imóvel: disponível, em negociação, vendido ou alugado."
+        subtitulo="Aprove os anúncios novos e atualize a situação de cada imóvel."
       >
         <a appButton variante="contorno" routerLink="/imoveis">Ver vitrine pública</a>
       </app-page-header>
@@ -62,6 +65,16 @@ interface OpcaoSituacao {
           (click)="filtro.set('todos')"
         >
           Todos
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === 'pendentes'"
+          (click)="filtro.set('pendentes')"
+        >
+          Aguardando aprovação
+          @if (pendentes()) {
+            ({{ pendentes() }})
+          }
         </button>
         <button
           type="button"
@@ -93,7 +106,7 @@ interface OpcaoSituacao {
         [carregando]="lista.carregando()"
         [erro]="lista.erro()"
         tituloVazio="Nenhum imóvel"
-        mensagemVazio="O admin define o corretor responsável por cada imóvel."
+        mensagemVazio="O proprietário escolhe o corretor quando cadastra o imóvel."
         [rastrear]="rastrear"
       >
         <ng-template appCelula="imovel" let-im>
@@ -123,7 +136,30 @@ interface OpcaoSituacao {
         </ng-template>
         <ng-template appCelula="acoes" let-im>
           <div class="acoes-linha">
-            @if (opcoes(im).length) {
+            @if (im.statusAprovacao === 'PENDENTE') {
+              <a appButton tamanho="sm" variante="fantasma" [routerLink]="['/imoveis', im.id]"
+                >Ver anúncio</a
+              >
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                variante="perigo"
+                [disabled]="decidindo() === im.id"
+                (click)="rejeitar(im)"
+              >
+                Rejeitar
+              </button>
+              <button
+                appButton
+                type="button"
+                tamanho="sm"
+                [carregando]="decidindo() === im.id"
+                (click)="aprovar(im)"
+              >
+                Aprovar e publicar
+              </button>
+            } @else if (opcoes(im).length) {
               <button appButton type="button" tamanho="sm" (click)="abrir(im)">
                 Alterar situação
               </button>
@@ -244,7 +280,16 @@ export class ImoveisCorretorPage {
   private readonly toast = inject(NotificationToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
-  protected readonly filtro = signal<'todos' | 'disponiveis' | 'negociando' | 'fechados'>('todos');
+  private readonly confirmacao = inject(ConfirmDialogService);
+
+  protected readonly filtro = signal<
+    'todos' | 'pendentes' | 'disponiveis' | 'negociando' | 'fechados'
+  >('todos');
+  protected readonly decidindo = signal<number | null>(null);
+  protected readonly pendentes = computed(
+    () =>
+      (this.lista.valor()?.content ?? []).filter((i) => i.statusAprovacao === 'PENDENTE').length,
+  );
   protected readonly lista = carga(() => this.imoveis.doCorretor({ size: 100 }));
   protected readonly filtrados = computed(() => {
     const f = this.filtro();
@@ -255,6 +300,8 @@ export class ImoveisCorretorPage {
     return (this.lista.valor()?.content ?? []).filter((i) => {
       const s = situacoes(i);
       switch (f) {
+        case 'pendentes':
+          return i.statusAprovacao === 'PENDENTE';
         case 'disponiveis':
           return s.includes('DISPONIVEL');
         case 'negociando':
@@ -354,6 +401,43 @@ export class ImoveisCorretorPage {
       montar('ALUGUEL', im.dispAluguel);
     }
     return lista;
+  }
+
+  protected aprovar(im: ImovelResumo): void {
+    this.decidir(im, this.imoveis.aprovar(im.id), 'Anúncio aprovado e publicado.');
+  }
+
+  protected async rejeitar(im: ImovelResumo): Promise<void> {
+    const r = await this.confirmacao.abrir({
+      titulo: 'Rejeitar anúncio',
+      mensagem: 'O proprietário recebe o motivo e pode corrigir e reenviar.',
+      textoConfirmar: 'Rejeitar',
+      perigo: true,
+      pedirJustificativa: true,
+      rotuloJustificativa: 'Motivo da rejeição',
+    });
+    if (r.confirmado) {
+      this.decidir(
+        im,
+        this.imoveis.rejeitar(im.id, r.justificativa ?? ''),
+        'Anúncio rejeitado. O proprietário foi avisado.',
+      );
+    }
+  }
+
+  private decidir(im: ImovelResumo, acao: Observable<unknown>, mensagem: string): void {
+    this.decidindo.set(im.id);
+    acao.subscribe({
+      next: () => {
+        this.decidindo.set(null);
+        this.toast.sucesso(mensagem);
+        this.lista.recarregar();
+      },
+      error: (e: unknown) => {
+        this.decidindo.set(null);
+        this.toast.erro(mensagemDeErro(e));
+      },
+    });
   }
 
   protected abrir(im: ImovelResumo): void {
