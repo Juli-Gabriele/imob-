@@ -91,6 +91,8 @@ public class VisitaService implements DadosPessoaisExportador {
         v.setDuracaoMin(duracao);
         v.setObservacoes(req.observacoes());
         repository.save(v);
+        // Quem confirma a visita é o proprietário; o corretor só fica sabendo.
+        notificar(v, imovel.proprietarioId(), "VISITA_SOLICITADA", "Nova solicitação de visita no seu imóvel");
         if (v.corretorId() != null && !v.corretorId().equals(u.id())) {
             notificar(v, v.corretorId(), "VISITA_SOLICITADA", "Nova solicitação de visita");
         }
@@ -133,7 +135,8 @@ public class VisitaService implements DadosPessoaisExportador {
         Visita v = buscar(id);
         if (v.getStatus() == StatusVisita.REAGENDAMENTO_SOLICITADO) {
             exigirOutraParte(u, v);
-        } else if (!(u.admin() || imovelAcesso.corretorVinculado(u, v.getImovel()))) {
+        } else if (!(u.admin() || imovelAcesso.dono(u, v.getImovel()))) {
+            // Quem aceita a visita é o proprietário do imóvel.
             throw new NaoEncontradoException("Visita não encontrada.");
         }
         if (v.getCorretor() == null) {
@@ -151,8 +154,12 @@ public class VisitaService implements DadosPessoaisExportador {
         v.mudar(StatusVisita.CONFIRMADA);
         v.setInicioConfirmado(inicio);
         v.setReagendamentoPor(null);
-        notificar(v, v.clienteId(), "VISITA_CONFIRMADA", "Visita confirmada");
-        notificar(v, v.getImovel().proprietarioId(), "VISITA_CONFIRMADA", "Visita confirmada no seu imóvel");
+        for (Long destino : new LinkedHashSet<>(Arrays.asList(v.clienteId(), v.corretorId(),
+                v.getImovel().proprietarioId()))) {
+            if (destino != null && !destino.equals(u.id())) {
+                notificar(v, destino, "VISITA_CONFIRMADA", "Visita confirmada");
+            }
+        }
         return resposta(v);
     }
 
@@ -186,8 +193,8 @@ public class VisitaService implements DadosPessoaisExportador {
     public VisitaResponse reagendar(UsuarioLogado u, Long id, ReagendarRequest req) {
         Visita v = buscar(id);
         boolean cliente = u.id().equals(v.clienteId());
-        boolean corretor = imovelAcesso.corretorVinculado(u, v.getImovel()) || u.id().equals(v.corretorId());
-        if (!cliente && !corretor) {
+        boolean proprietario = imovelAcesso.dono(u, v.getImovel());
+        if (!cliente && !proprietario) {
             throw new NaoEncontradoException("Visita não encontrada.");
         }
         Instant novo = req.inicio().toInstant();
@@ -195,9 +202,10 @@ public class VisitaService implements DadosPessoaisExportador {
         v.mudar(StatusVisita.REAGENDAMENTO_SOLICITADO);
         v.setInicioSolicitado(novo);
         v.setReagendamentoPor(u.id());
-        Long outro = cliente ? v.corretorId() : v.clienteId();
-        if (outro != null) {
-            notificar(v, outro, "VISITA_REAGENDAMENTO", "Novo horário proposto para a visita");
+        Long outro = cliente ? v.getImovel().proprietarioId() : v.clienteId();
+        notificar(v, outro, "VISITA_REAGENDAMENTO", "Novo horário proposto para a visita");
+        if (v.corretorId() != null) {
+            notificar(v, v.corretorId(), "VISITA_REAGENDAMENTO", "Novo horário proposto para a visita");
         }
         return resposta(v);
     }
@@ -355,9 +363,9 @@ public class VisitaService implements DadosPessoaisExportador {
     private void exigirOutraParte(UsuarioLogado u, Visita v) {
         Long quemPediu = v.getReagendamentoPor();
         boolean ehCliente = u.id().equals(v.clienteId());
-        boolean ehCorretor = u.id().equals(v.corretorId()) || imovelAcesso.corretorVinculado(u, v.getImovel());
+        boolean ehProprietario = imovelAcesso.dono(u, v.getImovel());
         boolean outraParte = (ehCliente && !Objects.equals(quemPediu, u.id()))
-                || (ehCorretor && Objects.equals(quemPediu, v.clienteId()))
+                || (ehProprietario && Objects.equals(quemPediu, v.clienteId()))
                 || u.admin();
         if (!outraParte) {
             throw new AcessoNegadoException("O novo horário deve ser confirmado pela outra parte.");

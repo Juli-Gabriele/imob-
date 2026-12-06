@@ -74,15 +74,15 @@ public class VisitaController {
         return service.horariosLivres(id, date);
     }
 
-    /** K e A confirmam a solicitação; num reagendamento, quem confirma é a outra parte (inclusive o cliente). */
+    /** O proprietário (ou o admin) confirma a solicitação; num reagendamento, confirma a outra parte. */
     @PatchMapping("/api/v1/visits/{id}/confirm")
-    @PreAuthorize("hasAnyRole('CLIENTE','CORRETOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('CLIENTE','PROPRIETARIO','CORRETOR','ADMIN')")
     public VisitaResponse confirmar(@AuthenticationPrincipal UsuarioLogado usuario, @PathVariable Long id) {
         return service.confirmar(usuario, id);
     }
 
     @PatchMapping("/api/v1/visits/{id}/reschedule")
-    @PreAuthorize("hasAnyRole('CLIENTE','CORRETOR')")
+    @PreAuthorize("hasAnyRole('CLIENTE','PROPRIETARIO')")
     public VisitaResponse reagendar(@AuthenticationPrincipal UsuarioLogado usuario, @PathVariable Long id,
                                     @Valid @RequestBody ReagendarRequest req) {
         return service.reagendar(usuario, id, req);

@@ -143,7 +143,8 @@ class FluxoPrincipalTest {
                 {"propertyId":%d,"inicio":"%s"}
                 """.formatted(imovelId, segunda.plusHours(2).toOffsetDateTime()), 409); // 1 visita ativa por imóvel
         chamar(HttpMethod.PATCH, "/api/v1/visits/" + visitaId + "/confirm", cliente, null, 404); // cliente não confirma
-        assertThat(chamar(HttpMethod.PATCH, "/api/v1/visits/" + visitaId + "/confirm", rita, null, 200)
+        chamar(HttpMethod.PATCH, "/api/v1/visits/" + visitaId + "/confirm", rita, null, 404); // nem o corretor
+        assertThat(chamar(HttpMethod.PATCH, "/api/v1/visits/" + visitaId + "/confirm", dono, null, 200)
                 .get("status").asString()).isEqualTo("CONFIRMADA");
         JsonNode aposVisita = chamar(HttpMethod.GET, "/api/v1/properties/" + imovelId, cliente, null, 200);
         assertThat(aposVisita.get("localizacao").get("logradouro").asString()).isEqualTo("Rua Harmonia");
