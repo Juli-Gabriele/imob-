@@ -2,7 +2,6 @@ package io.github.imob.negociacao.service;
 
 import io.github.imob.atendimento.model.Atendimento;
 import io.github.imob.atendimento.repository.AtendimentoRepository;
-import io.github.imob.contrato.service.ContratoService;
 import io.github.imob.corretor.model.Corretor;
 import io.github.imob.imovel.model.Finalidade;
 import io.github.imob.imovel.model.Imovel;
@@ -62,7 +61,6 @@ public class NegociacaoService implements DadosPessoaisExportador {
     private final ImovelAcesso imovelAcesso;
     private final AuditoriaService auditoria;
     private final ApplicationEventPublisher eventos;
-    private final ContratoService contratoService;
 
     /** Manual, pelo corretor, a partir de um atendimento seu: começa em APRESENTACAO_IMOVEIS. */
     @Transactional
@@ -148,7 +146,7 @@ public class NegociacaoService implements DadosPessoaisExportador {
     }
 
     /**
-     * EM_ANDAMENTO → CONCLUIDA: etapa DOCUMENTACAO, proposta aceita, contrato assinado e valor final.
+     * EM_ANDAMENTO → CONCLUIDA: etapa DOCUMENTACAO, proposta aceita e valor final.
      * Marca a finalidade como VENDIDO ou ALUGADO, encerra as suspensas e cancela visitas futuras.
      */
     @Transactional
@@ -159,10 +157,6 @@ public class NegociacaoService implements DadosPessoaisExportador {
         }
         if (n.getProposta() == null) {
             throw new RegraNegocioException("SEM_PROPOSTA_ACEITA", "Vincule uma proposta aceita antes de concluir.");
-        }
-        if (!contratoService.assinado(id)) {
-            throw new RegraNegocioException("CONTRATO_NAO_ASSINADO",
-                    "O contrato precisa estar assinado por cliente, proprietário e corretor antes de concluir.");
         }
         Finalidade finalidade = n.getTipo().finalidade();
         Imovel imovel = imovelService.obterParaAtualizar(n.getImovel().getId());

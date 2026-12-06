@@ -189,8 +189,6 @@ class FluxoPrincipalTest {
                 "{\"etapa\":\"DOCUMENTACAO\",\"observacao\":\"Documentos recebidos\"}", 200);
         chamar(HttpMethod.PATCH, "/api/v1/negotiations/" + negociacaoId + "/complete", dono,
                 "{\"valorFinal\":3200}", 403); // proprietário não conclui sozinho
-        chamar(HttpMethod.PATCH, "/api/v1/negotiations/" + negociacaoId + "/complete", rita,
-                "{\"valorFinal\":3200}", 422); // sem contrato assinado
 
         // ---------- Análise de documentos e contrato ----------
         String base = "/api/v1/negotiations/" + negociacaoId;
