@@ -17,9 +17,9 @@ public class CorretorController {
 
     private final CorretorService service;
 
-    /** Lista de corretores para o cliente falar pelo WhatsApp. */
+    /** Corretores ativos: o cliente fala pelo WhatsApp e o proprietário escolhe quem cuida do imóvel. */
     @GetMapping("/api/v1/brokers/contacts")
-    @PreAuthorize("hasAnyRole('CLIENTE','CORRETOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('CLIENTE','CORRETOR','PROPRIETARIO','ADMIN')")
     public List<CorretorContatoResponse> contatos() {
         return service.contatos();
     }

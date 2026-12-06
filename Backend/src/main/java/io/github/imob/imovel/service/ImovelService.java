@@ -160,6 +160,9 @@ public class ImovelService {
             }
         } else if (u.proprietario()) {
             proprietario = proprietarioService.obter(u.id());
+            if (req.corretorId() != null) {
+                corretor = corretorService.obterAtivo(req.corretorId());
+            }
         } else {
             throw new AcessoNegadoException("Só proprietário, corretor ou admin cadastram imóveis.");
         }
@@ -169,6 +172,9 @@ public class ImovelService {
         aplicar(i, req);
         repository.save(i);
         auditoria.registrar(u.id(), "IMOVEL_CRIADO", "imovel", i.getId(), Map.of("proprietarioId", proprietario.getId()));
+        if (corretor != null && !u.corretor()) {
+            avisarCorretor(corretor.getId(), i);
+        }
         return mapper.detalhe(i, true, true);
     }
 
@@ -195,7 +201,22 @@ public class ImovelService {
         }
         validarRemocaoDeFinalidade(i, Finalidade.VENDA, req.venda());
         validarRemocaoDeFinalidade(i, Finalidade.ALUGUEL, req.aluguel());
+        boolean trocaCorretor = u.proprietario() && req.corretorId() != null
+                && !Objects.equals(req.corretorId(), i.corretorId());
+        if (trocaCorretor && negociacaoConsulta.existeEmAndamento(id)) {
+            throw new RegraNegocioException("NEGOCIACAO_EM_ANDAMENTO",
+                    "Não é possível trocar o corretor com negociação em andamento.");
+        }
         aplicar(i, req);
+        if (trocaCorretor) {
+            Long anterior = i.corretorId();
+            i.setCorretor(corretorService.obterAtivo(req.corretorId()));
+            avisarCorretor(req.corretorId(), i);
+            Map<String, Object> dados = new HashMap<>();
+            dados.put("de", anterior);
+            dados.put("para", req.corretorId());
+            auditoria.registrar(u.id(), "CORRETOR_IMOVEL_ALTERADO", "imovel", id, dados);
+        }
         if (!req.venda()) {
             i.setDispVenda(null);
         }
@@ -259,9 +280,17 @@ public class ImovelService {
         if (i.getImagens().isEmpty()) {
             throw new RegraNegocioException("IMAGEM_OBRIGATORIA", "O imóvel precisa de pelo menos 1 imagem.");
         }
+        if (i.corretorId() == null) {
+            throw new RegraNegocioException("CORRETOR_OBRIGATORIO",
+                    "Escolha o corretor responsável antes de enviar para aprovação.");
+        }
         i.mudarAprovacao(StatusAprovacao.PENDENTE);
         i.setMotivoRejeicao(null);
         auditoria.registrar(u.id(), "IMOVEL_ENVIADO_APROVACAO", "imovel", id, null);
+        if (!acesso.corretorVinculado(u, i)) {
+            eventos.publishEvent(new NotificacaoEvento(i.corretorId(), "ANUNCIO_PENDENTE", "Imóvel aguardando sua aprovação",
+                    "O imóvel \"" + i.getTitulo() + "\" foi enviado para você aprovar.", "imovel", id));
+        }
         return mapper.detalhe(i, true, true);
     }
 
@@ -276,6 +305,49 @@ public class ImovelService {
         if (i.getImagens().isEmpty()) {
             throw new RegraNegocioException("IMAGEM_OBRIGATORIA", "O imóvel precisa de pelo menos 1 imagem.");
         }
+        publicar(i);
+        auditoria.registrar(adminId, "ANUNCIO_APROVADO", "imovel", id, null);
+        notificarGestores(i, "ANUNCIO_APROVADO", "Anúncio aprovado", "O imóvel \"" + i.getTitulo() + "\" foi publicado.");
+        return mapper.detalhe(i, true, true);
+    }
+
+    /** O corretor responsável aprova. Ele conhece o proprietário, então não depende da verificação do admin. */
+    @Transactional
+    public ImovelDetalheResponse aprovarPeloCorretor(UsuarioLogado u, Long id) {
+        Imovel i = analisavelPeloCorretor(u, id);
+        if (i.getImagens().isEmpty()) {
+            throw new RegraNegocioException("IMAGEM_OBRIGATORIA", "O imóvel precisa de pelo menos 1 imagem.");
+        }
+        publicar(i);
+        auditoria.registrar(u.id(), "ANUNCIO_APROVADO", "imovel", id, null);
+        eventos.publishEvent(new NotificacaoEvento(i.proprietarioId(), "ANUNCIO_APROVADO", "Anúncio aprovado",
+                "O imóvel \"" + i.getTitulo() + "\" foi publicado.", "imovel", id));
+        return mapper.detalhe(i, true, true);
+    }
+
+    @Transactional
+    public ImovelDetalheResponse rejeitarPeloCorretor(UsuarioLogado u, Long id, String motivo) {
+        Imovel i = analisavelPeloCorretor(u, id);
+        i.mudarAprovacao(StatusAprovacao.REJEITADO);
+        i.setMotivoRejeicao(motivo);
+        auditoria.registrar(u.id(), "ANUNCIO_REJEITADO", "imovel", id, Map.of("motivo", motivo));
+        eventos.publishEvent(new NotificacaoEvento(i.proprietarioId(), "ANUNCIO_REJEITADO", "Anúncio rejeitado",
+                "O imóvel \"" + i.getTitulo() + "\" foi rejeitado: " + motivo, "imovel", id));
+        return mapper.detalhe(i, true, true);
+    }
+
+    private Imovel analisavelPeloCorretor(UsuarioLogado u, Long id) {
+        Imovel i = obter(id);
+        if (!acesso.corretorVinculado(u, i)) {
+            throw new AcessoNegadoException("Só o corretor responsável aprova este imóvel.");
+        }
+        if (i.getStatusAprovacao() != StatusAprovacao.PENDENTE) {
+            throw new RegraNegocioException("IMOVEL_NAO_PENDENTE", "Este imóvel não está aguardando aprovação.");
+        }
+        return i;
+    }
+
+    private void publicar(Imovel i) {
         i.mudarAprovacao(StatusAprovacao.APROVADO);
         i.setPublicadoEm(Instant.now());
         i.setMotivoRejeicao(null);
@@ -285,9 +357,6 @@ public class ImovelService {
         if (i.isAluguel() && i.getDispAluguel() == null) {
             i.setDispAluguel(StatusDisponibilidade.DISPONIVEL);
         }
-        auditoria.registrar(adminId, "ANUNCIO_APROVADO", "imovel", id, null);
-        notificarGestores(i, "ANUNCIO_APROVADO", "Anúncio aprovado", "O imóvel \"" + i.getTitulo() + "\" foi publicado.");
-        return mapper.detalhe(i, true, true);
     }
 
     @Transactional
@@ -384,14 +453,18 @@ public class ImovelService {
         } else {
             Corretor c = corretorService.obterAtivo(corretorId);
             i.setCorretor(c);
-            eventos.publishEvent(new NotificacaoEvento(corretorId, "IMOVEL_ATRIBUIDO", "Novo imóvel sob sua responsabilidade",
-                    "Você é o corretor responsável por \"" + i.getTitulo() + "\".", "imovel", id));
+            avisarCorretor(corretorId, i);
         }
         Map<String, Object> dados = new HashMap<>();
         dados.put("de", anterior);
         dados.put("para", corretorId);
         auditoria.registrar(adminId, "CORRETOR_IMOVEL_ALTERADO", "imovel", id, dados);
         return mapper.detalhe(i, true, true);
+    }
+
+    private void avisarCorretor(Long corretorId, Imovel i) {
+        eventos.publishEvent(new NotificacaoEvento(corretorId, "IMOVEL_ATRIBUIDO", "Novo imóvel sob sua responsabilidade",
+                "Você é o corretor responsável por \"" + i.getTitulo() + "\".", "imovel", i.getId()));
     }
 
     /** Só o admin troca o proprietário (RN04). */

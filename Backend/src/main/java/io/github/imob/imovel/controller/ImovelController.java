@@ -7,6 +7,7 @@ import io.github.imob.imovel.dto.ImovelDtos.ImagemResponse;
 import io.github.imob.imovel.dto.ImovelDtos.ImovelDetalheResponse;
 import io.github.imob.imovel.dto.ImovelDtos.ImovelRequest;
 import io.github.imob.imovel.dto.ImovelDtos.ImovelResumoResponse;
+import io.github.imob.imovel.dto.ImovelDtos.MotivoRequest;
 import io.github.imob.imovel.service.ImagemService;
 import io.github.imob.imovel.service.ImovelService;
 import io.github.imob.shared.security.UsuarioLogado;
@@ -79,6 +80,20 @@ public class ImovelController {
     @PreAuthorize("hasAnyRole('PROPRIETARIO','CORRETOR')")
     public ImovelDetalheResponse submeter(@AuthenticationPrincipal UsuarioLogado usuario, @PathVariable Long id) {
         return service.submeter(usuario, id);
+    }
+
+    /** O corretor responsável aprova o anúncio e ele é publicado. */
+    @PatchMapping("/{id}/approve")
+    @PreAuthorize("hasRole('CORRETOR')")
+    public ImovelDetalheResponse aprovar(@AuthenticationPrincipal UsuarioLogado usuario, @PathVariable Long id) {
+        return service.aprovarPeloCorretor(usuario, id);
+    }
+
+    @PatchMapping("/{id}/reject")
+    @PreAuthorize("hasRole('CORRETOR')")
+    public ImovelDetalheResponse rejeitar(@AuthenticationPrincipal UsuarioLogado usuario, @PathVariable Long id,
+                                          @Valid @RequestBody MotivoRequest req) {
+        return service.rejeitarPeloCorretor(usuario, id, req.motivo());
     }
 
     @PostMapping("/{id}/withdraw")

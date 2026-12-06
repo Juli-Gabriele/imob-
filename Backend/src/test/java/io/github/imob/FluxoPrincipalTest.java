@@ -83,8 +83,8 @@ class FluxoPrincipalTest {
                 {"tipoId":1,"titulo":"Apartamento na Vila Madalena","descricao":"2 quartos perto do metrô",
                  "venda":false,"aluguel":true,"valorAluguel":3300,"condominio":600,"cep":"05433-000",
                  "bairroId":%d,"logradouro":"Rua Harmonia","numero":"100","areaTotal":70,"areaConstruida":65,
-                 "quartos":2,"suites":1,"banheiros":2,"vagas":1,"caracteristicas":[4,6]}
-                """.formatted(vilaMadalena), 201);
+                 "quartos":2,"suites":1,"banheiros":2,"vagas":1,"caracteristicas":[4,6],"corretorId":%d}
+                """.formatted(vilaMadalena, corretorId), 201);
         long imovelId = imovel.get("id").asLong();
         assertThat(imovel.get("statusAprovacao").asString()).isEqualTo("RASCUNHO");
 
@@ -102,13 +102,13 @@ class FluxoPrincipalTest {
         assertThat(falso.getResponse().getStatus()).isEqualTo(415);
 
         chamar(HttpMethod.POST, "/api/v1/properties/" + imovelId + "/submit", dono, null, 200);
-        chamar(HttpMethod.PATCH, "/api/v1/admin/properties/" + imovelId + "/approve", admin, null, 422); // não verificado
         chamar(HttpMethod.PATCH, "/api/v1/admin/owners/" + donoId + "/verification", admin,
                 "{\"verificacao\":\"VERIFICADO\"}", 200);
-        JsonNode aprovado = chamar(HttpMethod.PATCH, "/api/v1/admin/properties/" + imovelId + "/approve", admin, null, 200);
+        // Quem aprova é o corretor escolhido pelo proprietário.
+        chamar(HttpMethod.PATCH, "/api/v1/properties/" + imovelId + "/approve", dono, null, 403);
+        JsonNode aprovado = chamar(HttpMethod.PATCH, "/api/v1/properties/" + imovelId + "/approve", rita, null, 200);
         assertThat(aprovado.get("dispAluguel").asString()).isEqualTo("DISPONIVEL");
-        chamar(HttpMethod.PATCH, "/api/v1/admin/properties/" + imovelId + "/broker", admin,
-                "{\"corretorId\":" + corretorId + "}", 200);
+        assertThat(aprovado.get("corretorId").asLong()).isEqualTo(corretorId);
 
         // ---------- Busca pública e visibilidade do endereço ----------
         JsonNode busca = chamar(HttpMethod.GET, "/api/v1/properties?finalidade=ALUGUEL&cidadeId=" + cidadeSp

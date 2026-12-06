@@ -53,7 +53,9 @@ public final class ImovelDtos {
             @Min(0) @Max(50) int suites,
             @Min(0) @Max(50) int banheiros,
             @Min(0) @Max(50) int vagas,
-            List<Long> caracteristicas) {
+            List<Long> caracteristicas,
+            /* Corretor que o proprietário escolheu para cuidar do imóvel. */
+            Long corretorId) {
 
         @AssertTrue(message = "Informe ao menos uma finalidade: venda ou aluguel")
         public boolean isFinalidadeInformada() {
