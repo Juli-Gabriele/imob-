@@ -5,6 +5,7 @@ import io.github.imob.catalogo.model.Caracteristica;
 import io.github.imob.catalogo.model.Cidade;
 import io.github.imob.catalogo.model.TipoImovel;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public final class CatalogoDtos {
@@ -35,6 +36,12 @@ public final class CatalogoDtos {
     }
 
     public record NomeRequest(@NotBlank @Size(max = 120) String nome) {
+    }
+
+    public record NovaCidadeRequest(
+            @NotBlank @Size(max = 120) String nome,
+            @NotBlank @Pattern(regexp = "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO",
+                    message = "UF inválida") String uf) {
     }
 
     public record ItemRequest(@NotBlank @Size(max = 60) String nome, Boolean ativo) {

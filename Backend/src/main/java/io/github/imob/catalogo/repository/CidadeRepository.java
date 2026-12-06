@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface CidadeRepository extends JpaRepository<Cidade, Long> {
 
     @Query("""
@@ -15,4 +17,6 @@ public interface CidadeRepository extends JpaRepository<Cidade, Long> {
               and (:q is null or c.nomeNormalizado like concat('%', :q, '%'))
             """)
     Page<Cidade> buscar(@Param("uf") String uf, @Param("q") String q, Pageable pageable);
+
+    Optional<Cidade> findFirstByUfAndNomeNormalizado(String uf, String nomeNormalizado);
 }

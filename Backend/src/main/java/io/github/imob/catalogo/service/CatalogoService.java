@@ -60,6 +60,21 @@ public class CatalogoService {
         return bairroRepository.findByCidadeIdOrderByNome(cidadeId).stream().map(BairroResponse::de).toList();
     }
 
+    /** Cria a cidade se ainda não existir na UF (comparação sem acento e sem caixa). */
+    @Transactional
+    public CidadeResponse criarCidade(String nome, String uf) {
+        String normalizado = Textos.normalizar(nome);
+        return cidadeRepository.findFirstByUfAndNomeNormalizado(uf, normalizado)
+                .map(CidadeResponse::de)
+                .orElseGet(() -> {
+                    Cidade c = new Cidade();
+                    c.setNome(nome.trim());
+                    c.setNomeNormalizado(normalizado);
+                    c.setUf(uf);
+                    return CidadeResponse.de(cidadeRepository.save(c));
+                });
+    }
+
     /** Cria o bairro se ainda não existir na cidade (comparação sem acento e sem caixa). */
     @Transactional
     public BairroResponse criarBairro(Long cidadeId, String nome) {

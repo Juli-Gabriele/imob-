@@ -4,6 +4,7 @@ import io.github.imob.catalogo.dto.CatalogoDtos.BairroResponse;
 import io.github.imob.catalogo.dto.CatalogoDtos.CidadeResponse;
 import io.github.imob.catalogo.dto.CatalogoDtos.ItemResponse;
 import io.github.imob.catalogo.dto.CatalogoDtos.NomeRequest;
+import io.github.imob.catalogo.dto.CatalogoDtos.NovaCidadeRequest;
 import io.github.imob.catalogo.service.CatalogoService;
 import io.github.imob.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,6 +50,12 @@ public class CatalogoController {
                                                 @PageableDefault(size = 20, sort = "nome", direction = Sort.Direction.ASC)
                                                 Pageable pageable) {
         return service.cidades(uf, q, pageable);
+    }
+
+    @PostMapping("/cities")
+    @PreAuthorize("hasAnyRole('PROPRIETARIO','CORRETOR','ADMIN')")
+    public ResponseEntity<CidadeResponse> criarCidade(@Valid @RequestBody NovaCidadeRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criarCidade(req.nome(), req.uf()));
     }
 
     @GetMapping("/cities/{id}/neighborhoods")

@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Catálogo de cidades do IBGE (seção 4.2). */
+/** Cidades: as iniciais vêm do IBGE; as cadastradas pelos usuários ficam sem código IBGE. */
 @Getter
 @Setter
 @Entity
@@ -20,7 +20,7 @@ public class Cidade {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "codigo_ibge", nullable = false, unique = true)
+    @Column(name = "codigo_ibge", unique = true)
     private Integer codigoIbge;
 
     @Column(nullable = false, length = 120)
