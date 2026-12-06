@@ -28,7 +28,6 @@ import {
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { MoedaBrlPipe } from '../../shared/pipes/moeda-brl.pipe';
 import { StatusLabelPipe } from '../../shared/pipes/status-label.pipe';
-import { BASE_AREA } from '../../shared/utils/areas';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
 
@@ -143,16 +142,6 @@ import { executarAcao } from '../../shared/utils/acao';
                     >
                       Cancelar
                     </button>
-                  }
-                  @if (n.propostaId && linkContratos()) {
-                    <a
-                      appButton
-                      tamanho="sm"
-                      variante="secundario"
-                      [routerLink]="linkContratos()"
-                      [queryParams]="{ negociacao: n.id }"
-                      >Documentos e contrato</a
-                    >
                   }
                   <button
                     appButton
@@ -385,9 +374,6 @@ export class NegociacoesPage {
   protected readonly etapas = ETAPAS_NEGOCIACAO;
   protected readonly conduz = computed(() => this.auth.tem('CORRETOR') || this.auth.tem('ADMIN'));
   /** Só o corretor tem a tela de documentos e contrato. */
-  protected readonly linkContratos = computed(() =>
-    this.auth.papelPrincipal() === 'CORRETOR' ? BASE_AREA.CORRETOR + '/contratos' : null,
-  );
   protected readonly filtros: { valor: StatusNegociacao | null; label: string }[] = [
     { valor: 'EM_ANDAMENTO', label: 'Em andamento' },
     { valor: 'CONCLUIDA', label: 'Concluídas' },

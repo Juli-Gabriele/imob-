@@ -17,7 +17,6 @@ const comum = {
   visitas: () => import('./features/painel/visitas.page').then((m) => m.VisitasPage),
   propostas: () => import('./features/painel/propostas.page').then((m) => m.PropostasPage),
   negociacoes: () => import('./features/painel/negociacoes.page').then((m) => m.NegociacoesPage),
-  contratos: () => import('./features/painel/contratos.page').then((m) => m.ContratosPage),
 };
 
 function area(papel: Papel): Pick<Routes[number], 'loadComponent' | 'canActivate' | 'data'> {
@@ -221,7 +220,6 @@ export const routes: Routes = [
       { path: 'agenda', title: 'Agenda | Imob+', loadComponent: comum.visitas },
       { path: 'propostas', title: 'Propostas | Imob+', loadComponent: comum.propostas },
       { path: 'negociacoes', title: 'Negociações | Imob+', loadComponent: comum.negociacoes },
-      { path: 'contratos', title: 'Contratos | Imob+', loadComponent: comum.contratos },
       { path: 'mensagens', title: 'Mensagens | Imob+', loadComponent: comum.mensagens },
       {
         path: 'relatorios',

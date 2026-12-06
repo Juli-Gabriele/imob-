@@ -11,16 +11,12 @@ export function linkDoRecurso(
   papel: Papel | null,
   tipo?: string,
   id?: number,
-  tipoNotificacao?: string,
 ): { link: string; query?: Record<string, number> } | null {
   if (!papel || !tipo) {
     return null;
   }
   const base = BASE_AREA[papel];
-  // Contratos ficam só com o corretor; o admin não acompanha visitas, propostas nem negociações.
-  if (tipo === 'negociacao' && papel === 'CORRETOR' && tipoNotificacao?.startsWith('CONTRATO')) {
-    return { link: `${base}/contratos`, query: id ? { negociacao: id } : undefined };
-  }
+  // O admin não acompanha visitas, propostas nem negociações.
   if (papel === 'ADMIN' && (tipo === 'visita' || tipo === 'proposta' || tipo === 'negociacao')) {
     return null;
   }

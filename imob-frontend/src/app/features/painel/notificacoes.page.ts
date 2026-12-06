@@ -195,7 +195,7 @@ export class NotificacoesPage {
   }
 
   protected abrir(n: Notificacao): void {
-    const destino = linkDoRecurso(this.auth.papelPrincipal(), n.recursoTipo, n.recursoId, n.tipo);
+    const destino = linkDoRecurso(this.auth.papelPrincipal(), n.recursoTipo, n.recursoId);
     const navegar = () => {
       if (destino) {
         void this.router.navigate([destino.link], { queryParams: destino.query });
