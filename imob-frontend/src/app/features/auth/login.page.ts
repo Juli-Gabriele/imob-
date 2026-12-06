@@ -88,8 +88,11 @@ import { FormFieldComponent } from '../../shared/components/form-field/form-fiel
               <strong>Sou proprietário</strong>
               <span>Quero anunciar meu imóvel</span>
             </a>
+            <a class="cadastro__opcao" routerLink="/cadastro/corretor">
+              <strong>Sou corretor</strong>
+              <span>Tenho CRECI e quero atender</span>
+            </a>
           </div>
-          <p class="muted nota">Corretores recebem o acesso da administração da Imob+.</p>
         </div>
       </div>
     </div>
@@ -132,7 +135,7 @@ import { FormFieldComponent } from '../../shared/components/form-field/form-fiel
     }
     .cadastro__opcoes {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: var(--space-2);
     }
     .cadastro__opcao {
@@ -156,10 +159,6 @@ import { FormFieldComponent } from '../../shared/components/form-field/form-fiel
     .cadastro__opcao span {
       font-size: var(--font-size-xs);
       color: var(--color-muted);
-    }
-    .cadastro .nota {
-      margin: var(--space-3) 0 0;
-      font-size: var(--font-size-xs);
     }
   `,
 })

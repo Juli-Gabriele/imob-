@@ -20,7 +20,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
-import { Conta, Papel, StatusConta, UsuarioResumo } from '../../shared/models';
+import { Conta, Papel, StatusConta, UFS, UsuarioResumo } from '../../shared/models';
 import { DataHoraPipe } from '../../shared/pipes/data-hora.pipe';
 import { somenteDigitos } from '../../shared/validators/documentos';
 import {
@@ -30,36 +30,6 @@ import {
 } from '../../shared/validators/validators';
 import { carga } from '../../shared/utils/carga';
 import { executarAcao } from '../../shared/utils/acao';
-
-const UFS = [
-  'AC',
-  'AL',
-  'AP',
-  'AM',
-  'BA',
-  'CE',
-  'DF',
-  'ES',
-  'GO',
-  'MA',
-  'MT',
-  'MS',
-  'MG',
-  'PA',
-  'PB',
-  'PR',
-  'PE',
-  'PI',
-  'RJ',
-  'RN',
-  'RS',
-  'RO',
-  'RR',
-  'SC',
-  'SP',
-  'SE',
-  'TO',
-];
 
 @Component({
   selector: 'app-usuarios-page',

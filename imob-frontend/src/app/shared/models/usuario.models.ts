@@ -76,12 +76,13 @@ export interface PerfilCorretorRequest {
 }
 
 export interface RegistroRequest {
-  papel: Extract<Papel, 'CLIENTE' | 'PROPRIETARIO'>;
+  papel: Extract<Papel, 'CLIENTE' | 'PROPRIETARIO' | 'CORRETOR'>;
   email: string;
   senha: string;
   aceiteTermos: boolean;
   cliente?: PerfilClienteRequest;
   proprietario?: PerfilProprietarioRequest;
+  corretor?: PerfilCorretorRequest;
 }
 
 export interface LoginRequest {

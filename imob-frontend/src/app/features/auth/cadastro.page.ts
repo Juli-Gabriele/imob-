@@ -3,14 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ArrowLeft, Building2, LucideAngularModule, Search } from 'lucide-angular';
+import { ArrowLeft, BadgeCheck, Building2, LucideAngularModule, Search } from 'lucide-angular';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { aplicarErrosDeCampo, mensagemDeErro } from '../../core/http/erros';
 import { NotificationToastService } from '../../core/services/notification-toast.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
-import { RegistroRequest, TipoPessoa } from '../../shared/models';
+import { RegistroRequest, TipoPessoa, UFS } from '../../shared/models';
 import { somenteDigitos } from '../../shared/validators/documentos';
 import {
   cnpjValidator,
@@ -22,7 +22,6 @@ import {
 
 type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
 
-/** Corretor não se cadastra aqui: é criado pelo admin. */
 @Component({
   selector: 'app-cadastro-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,33 +36,7 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
   template: `
     <div class="auth-pagina">
       @switch (perfil()) {
-        @case ('cliente') {
-          <ng-container *ngTemplateOutlet="formulario" />
-        }
-        @case ('proprietario') {
-          <ng-container *ngTemplateOutlet="formulario" />
-        }
-        @case ('corretor') {
-          <div class="auth-card">
-            <a class="voltar link" routerLink="/cadastro"
-              ><lucide-icon [img]="i.ArrowLeft" [size]="16" aria-hidden="true" /> Voltar</a
-            >
-            <h1>Sou corretor</h1>
-            <p class="subtitulo">
-              As contas de corretor são criadas pela administração da Imob+, depois da conferência
-              do CRECI.
-            </p>
-            <p class="alerta-info">
-              Envie seu nome, CPF, CRECI e UF pelo nosso contato. Assim que a conta for criada, você
-              recebe um e-mail com as instruções de acesso.
-            </p>
-            <div class="row acoes">
-              <a appButton routerLink="/contato">Falar com a equipe</a>
-              <a appButton variante="contorno" routerLink="/login">Já tenho conta</a>
-            </div>
-          </div>
-        }
-        @default {
+        @case (null) {
           <div class="auth-card auth-card--largo">
             <h1>Criar conta</h1>
             <p class="subtitulo">Como você quer usar a Imob+?</p>
@@ -78,12 +51,11 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
                 </a>
               }
             </div>
-            <p class="alerta-info corretores">
-              É corretor? O acesso é criado pela administração da Imob+ depois da conferência do
-              CRECI.
-            </p>
             <p class="auth-rodape">Já tem conta? <a class="link" routerLink="/login">Entrar</a></p>
           </div>
+        }
+        @default {
+          <ng-container *ngTemplateOutlet="formulario" />
         }
       }
     </div>
@@ -93,14 +65,8 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
         <a class="voltar link" routerLink="/cadastro"
           ><lucide-icon [img]="i.ArrowLeft" [size]="16" aria-hidden="true" /> Trocar perfil</a
         >
-        <h1>{{ perfil() === 'cliente' ? 'Cadastro de cliente' : 'Cadastro de proprietário' }}</h1>
-        <p class="subtitulo">
-          {{
-            perfil() === 'cliente'
-              ? 'Salve favoritos, receba recomendações, agende visitas e envie propostas.'
-              : 'Anuncie seus imóveis e acompanhe visitas, propostas e negociações.'
-          }}
-        </p>
+        <h1>{{ textos[perfil()!].titulo }}</h1>
+        <p class="subtitulo">{{ textos[perfil()!].subtitulo }}</p>
 
         <form class="stack" [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
           @if (erro()) {
@@ -147,7 +113,7 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
                 label="CPF"
                 fieldId="cad-cpf"
                 [control]="form.controls.cpf"
-                [obrigatorio]="perfil() === 'proprietario'"
+                [obrigatorio]="perfil() !== 'cliente'"
                 [hint]="
                   perfil() === 'cliente' ? 'Opcional agora; obrigatório para enviar propostas.' : ''
                 "
@@ -160,6 +126,25 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
                   placeholder="000.000.000-00"
                 />
               </app-form-field>
+            }
+            @if (perfil() === 'corretor') {
+              <div class="creci">
+                <app-form-field
+                  label="CRECI"
+                  fieldId="cad-creci"
+                  [control]="form.controls.creci"
+                  [obrigatorio]="true"
+                >
+                  <input id="cad-creci" class="input" formControlName="creci" />
+                </app-form-field>
+                <app-form-field label="UF" fieldId="cad-uf">
+                  <select id="cad-uf" class="native-select" formControlName="creciUf">
+                    @for (uf of ufs; track uf) {
+                      <option [value]="uf">{{ uf }}</option>
+                    }
+                  </select>
+                </app-form-field>
+              </div>
             }
             <app-form-field
               label="E-mail"
@@ -237,8 +222,13 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
     }
     @media (min-width: 576px) {
       .perfis {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
+    }
+    .creci {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: var(--space-3);
     }
     .perfil {
       display: flex;
@@ -292,12 +282,6 @@ type TipoCadastro = 'cliente' | 'proprietario' | 'corretor';
       font-size: var(--font-size-xs);
       font-weight: 500;
     }
-    .acoes {
-      margin-top: var(--space-4);
-    }
-    .corretores {
-      margin-top: var(--space-4);
-    }
   `,
 })
 export class CadastroPage {
@@ -309,6 +293,21 @@ export class CadastroPage {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly i = { ArrowLeft };
+  protected readonly ufs = UFS;
+  protected readonly textos: Record<TipoCadastro, { titulo: string; subtitulo: string }> = {
+    cliente: {
+      titulo: 'Cadastro de cliente',
+      subtitulo: 'Salve favoritos, receba recomendações, agende visitas e envie propostas.',
+    },
+    proprietario: {
+      titulo: 'Cadastro de proprietário',
+      subtitulo: 'Anuncie seus imóveis e acompanhe visitas, propostas e negociações.',
+    },
+    corretor: {
+      titulo: 'Cadastro de corretor',
+      subtitulo: 'Atenda clientes, acompanhe imóveis e conduza negociações.',
+    },
+  };
   protected readonly perfis = [
     {
       tipo: 'cliente',
@@ -321,6 +320,12 @@ export class CadastroPage {
       icone: Building2,
       titulo: 'Quero anunciar',
       texto: 'Publique imóveis para venda ou aluguel e acompanhe tudo.',
+    },
+    {
+      tipo: 'corretor',
+      icone: BadgeCheck,
+      titulo: 'Sou corretor',
+      texto: 'Atenda clientes e conduza negociações com seu CRECI.',
     },
   ];
   protected readonly perfil = computed<TipoCadastro | null>(() => {
@@ -341,6 +346,8 @@ export class CadastroPage {
       cnpj: ['', cnpjValidator],
       email: ['', [Validators.required, Validators.email]],
       telefone: ['', telefoneValidator],
+      creci: ['', Validators.maxLength(20)],
+      creciUf: ['SP'],
       senha: ['', [Validators.required, senhaForteValidator]],
       confirmacao: ['', Validators.required],
       aceiteTermos: [false, Validators.requiredTrue],
@@ -357,43 +364,56 @@ export class CadastroPage {
     // Limpa a marcação de obrigatório de uma tentativa anterior (ex.: trocou PF por PJ).
     this.form.controls.cpf.updateValueAndValidity();
     this.form.controls.cnpj.updateValueAndValidity();
-    if (perfil === 'proprietario' && !this.pj() && !v.cpf) {
+    this.form.controls.creci.updateValueAndValidity();
+    if (perfil !== 'cliente' && !this.pj() && !v.cpf) {
       this.form.controls.cpf.setErrors({ required: true });
     }
     if (this.pj() && !v.cnpj) {
       this.form.controls.cnpj.setErrors({ required: true });
     }
-    if (this.form.invalid || (perfil !== 'cliente' && perfil !== 'proprietario')) {
+    if (perfil === 'corretor' && !v.creci.trim()) {
+      this.form.controls.creci.setErrors({ required: true });
+    }
+    if (this.form.invalid || !perfil) {
       this.form.markAllAsTouched();
       return;
     }
     const telefone = v.telefone ? somenteDigitos(v.telefone) : undefined;
+    const conta = { email: v.email.trim(), senha: v.senha, aceiteTermos: v.aceiteTermos };
     const req: RegistroRequest =
       perfil === 'cliente'
         ? {
+            ...conta,
             papel: 'CLIENTE',
-            email: v.email.trim(),
-            senha: v.senha,
-            aceiteTermos: v.aceiteTermos,
             cliente: {
               nome: v.nome.trim(),
               cpf: v.cpf ? somenteDigitos(v.cpf) : undefined,
               telefone,
             },
           }
-        : {
-            papel: 'PROPRIETARIO',
-            email: v.email.trim(),
-            senha: v.senha,
-            aceiteTermos: v.aceiteTermos,
-            proprietario: {
-              tipoPessoa: v.tipoPessoa,
-              nomeRazao: v.nome.trim(),
-              cpf: this.pj() ? undefined : somenteDigitos(v.cpf),
-              cnpj: this.pj() ? somenteDigitos(v.cnpj) : undefined,
-              telefone,
-            },
-          };
+        : perfil === 'corretor'
+          ? {
+              ...conta,
+              papel: 'CORRETOR',
+              corretor: {
+                nome: v.nome.trim(),
+                cpf: somenteDigitos(v.cpf),
+                telefone,
+                creci: v.creci.trim(),
+                creciUf: v.creciUf,
+              },
+            }
+          : {
+              ...conta,
+              papel: 'PROPRIETARIO',
+              proprietario: {
+                tipoPessoa: v.tipoPessoa,
+                nomeRazao: v.nome.trim(),
+                cpf: this.pj() ? undefined : somenteDigitos(v.cpf),
+                cnpj: this.pj() ? somenteDigitos(v.cnpj) : undefined,
+                telefone,
+              },
+            };
     this.enviando.set(true);
     this.erro.set('');
     this.auth.registrar(req).subscribe({
