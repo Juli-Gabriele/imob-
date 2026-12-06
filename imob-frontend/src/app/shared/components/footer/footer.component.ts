@@ -67,14 +67,16 @@ import {
           <ul class="contatos">
             <li>
               <lucide-icon [img]="icones.Phone" [size]="16" aria-hidden="true" />
-              <a href="tel:+551130000000">(11) 3000-0000</a>
+              <a href="https://wa.me/5534991289645" target="_blank" rel="noopener"
+                >(34) 99128-9645</a
+              >
             </li>
             <li>
               <lucide-icon [img]="icones.Mail" [size]="16" aria-hidden="true" />
-              <a href="mailto:contato@imobmais.com.br">contato&#64;imobmais.com.br</a>
+              <a href="mailto:juligabriele30@gmail.com">juligabriele30&#64;gmail.com</a>
             </li>
             <li>
-              <lucide-icon [img]="icones.MapPin" [size]="16" aria-hidden="true" /> São Paulo - SP
+              <lucide-icon [img]="icones.MapPin" [size]="16" aria-hidden="true" /> Patrocínio - MG
             </li>
           </ul>
         </section>

@@ -8,7 +8,7 @@ import { FormFieldComponent } from '../../shared/components/form-field/form-fiel
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { telefoneValidator } from '../../shared/validators/validators';
 
-const EMAIL_CONTATO = 'contato@imobmais.com.br';
+const EMAIL_CONTATO = 'juligabriele30@gmail.com';
 
 @Component({
   selector: 'app-contato-page',
@@ -185,9 +185,9 @@ export class ContatoPage {
     'Outro assunto',
   ];
   protected readonly canais = [
-    { icone: Phone, titulo: '(11) 4000-1234', texto: 'Telefone e WhatsApp' },
+    { icone: Phone, titulo: '(34) 99128-9645', texto: 'Telefone e WhatsApp' },
     { icone: Mail, titulo: EMAIL_CONTATO, texto: 'Respondemos em até 1 dia útil' },
-    { icone: MapPin, titulo: 'Av. Paulista, 1000', texto: 'Bela Vista, São Paulo - SP' },
+    { icone: MapPin, titulo: 'Patrocínio - MG', texto: 'Atendimento na cidade e região' },
     { icone: Clock, titulo: 'Seg. a sáb., 8h às 18h', texto: 'Horário de atendimento' },
   ];
   protected readonly form = this.fb.group({
