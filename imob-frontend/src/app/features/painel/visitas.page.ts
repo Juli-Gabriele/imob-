@@ -243,9 +243,9 @@ export class VisitasPage {
   );
   protected readonly subtitulo = computed(() =>
     this.papel() === 'CORRETOR'
-      ? 'Confirme solicitações, proponha novos horários e registre o resultado.'
+      ? 'Acompanhe as visitas dos seus imóveis e registre o resultado.'
       : this.papel() === 'PROPRIETARIO'
-        ? 'Visitas agendadas nos seus imóveis.'
+        ? 'Confirme as visitas aos seus imóveis ou proponha outro horário.'
         : this.ehCliente()
           ? 'Acompanhe as visitas que você solicitou.'
           : 'Todas as visitas da plataforma.',
@@ -314,22 +314,28 @@ export class VisitasPage {
     );
   }
 
+  /** Quem aceita a visita é o proprietário do imóvel (a lista dele só traz visitas dos seus imóveis). */
+  private proprietario(): boolean {
+    return this.auth.tem('PROPRIETARIO') || this.auth.tem('ADMIN');
+  }
+
   protected podeConfirmar(v: Visita): boolean {
     if (v.status === 'SOLICITADA') {
-      return this.responsavel(v);
+      return this.proprietario();
     }
     // Novo horário: confirma a outra parte (quem não pediu o reagendamento).
     return (
       v.status === 'REAGENDAMENTO_SOLICITADO' &&
       v.reagendamentoPor !== this.meuId() &&
-      (v.clienteId === this.meuId() || this.responsavel(v))
+      (v.clienteId === this.meuId() || this.proprietario())
     );
   }
 
+  /** Cliente e proprietário podem propor outro horário. */
   protected podeReagendar(v: Visita): boolean {
     return (
       (v.status === 'SOLICITADA' || v.status === 'CONFIRMADA') &&
-      (v.clienteId === this.meuId() || v.corretorId === this.meuId())
+      (v.clienteId === this.meuId() || this.auth.tem('PROPRIETARIO'))
     );
   }
 

@@ -63,7 +63,6 @@ export const MENUS: Readonly<Record<Papel, ItemMenu[]>> = {
   ADMIN: [
     { label: 'Dashboard', link: '/admin/dashboard', icone: LayoutDashboard },
     { label: 'Usuários', link: '/admin/usuarios', icone: Users },
-    { label: 'Imóveis', link: '/admin/imoveis', icone: Building2 },
     { label: 'Tipos e características', link: '/admin/tipos-imoveis', icone: Tags },
     { label: 'Relatórios', link: '/admin/relatorios', icone: ClipboardList },
     { label: 'Auditoria', link: '/admin/auditoria', icone: ScrollText },

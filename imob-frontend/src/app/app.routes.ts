@@ -250,12 +250,6 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/usuarios.page').then((m) => m.UsuariosPage),
       },
       {
-        path: 'imoveis',
-        title: 'Aprovação de imóveis | Imob+',
-        loadComponent: () =>
-          import('./features/admin/imoveis-admin.page').then((m) => m.ImoveisAdminPage),
-      },
-      {
         path: 'tipos-imoveis',
         title: 'Tipos e características | Imob+',
         loadComponent: () =>

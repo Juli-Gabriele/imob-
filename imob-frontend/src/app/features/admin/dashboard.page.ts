@@ -7,7 +7,6 @@ import { AdminService } from '../../core/services/gestao.service';
 import { ImovelService } from '../../core/services/imovel.service';
 import { NegociacaoService } from '../../core/services/negocio.service';
 import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
-import { ButtonComponent } from '../../shared/components/button/button.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatCardComponent } from '../../shared/components/stat-card/stat-card.component';
@@ -24,7 +23,6 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
     RouterLink,
     LucideAngularModule,
     BarChartComponent,
-    ButtonComponent,
     PageHeaderComponent,
     SkeletonComponent,
     StatCardComponent,
@@ -67,7 +65,6 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
         <section class="card stack">
           <div class="titulo-secao">
             <h2 class="secao-titulo">Em análise pelo corretor</h2>
-            <a class="link" routerLink="/admin/imoveis">Ver imóveis</a>
           </div>
           @if (pendentes.carregando()) {
             <app-skeleton variante="texto" [linhas]="3" />
@@ -80,7 +77,6 @@ import { FotoPipe } from '../../shared/pipes/foto.pipe';
                     <strong>{{ im.titulo }}</strong>
                     <span class="muted">{{ im.bairro }}, {{ im.cidade }}</span>
                   </span>
-                  <a appButton tamanho="sm" variante="contorno" routerLink="/admin/imoveis">Ver</a>
                 </li>
               } @empty {
                 <li class="muted">Nenhum imóvel em análise.</li>

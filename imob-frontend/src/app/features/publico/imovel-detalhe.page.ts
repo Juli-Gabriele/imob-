@@ -806,7 +806,7 @@ export class ImovelDetalhePage {
           this.enviando.set(false);
           this.visitaAberta.set(false);
           this.toast.sucesso(
-            'O corretor vai confirmar o horário. Acompanhe em "Minhas visitas".',
+            'O proprietário vai confirmar o horário. Acompanhe em "Minhas visitas".',
             'Visita solicitada',
           );
         },

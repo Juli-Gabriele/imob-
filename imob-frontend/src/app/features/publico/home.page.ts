@@ -669,7 +669,7 @@ export class HomePage {
     {
       icone: CalendarCheck,
       titulo: 'Agende a visita',
-      texto: 'Escolha um horário livre e o corretor confirma pra você.',
+      texto: 'Escolha um horário livre e o proprietário confirma pra você.',
     },
     {
       icone: FileSignature,
